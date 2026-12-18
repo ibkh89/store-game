@@ -7,9 +7,6 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <!-- Firebase SDK v10 (Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -19,11 +16,9 @@
       --bg-charcoal: #1E2428;
       --bg-deep: #14191C;
       --accent-gold: #F7C600;
-      --accent-gold-dark: #D9AD00;
       --text-white: #FFFFFF;
       --text-muted: #9FB3B6;
       --whatsapp: #25D366;
-      --whatsapp-dark: #1DA851;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -36,9 +31,7 @@
       color: var(--text-white);
       -webkit-tap-highlight-color: transparent;
     }
-    .font-tech {
-      font-family: 'Space Grotesk', 'Almarai', sans-serif;
-    }
+    .font-tech { font-family: 'Space Grotesk', 'Almarai', sans-serif; }
     .glass-header {
       background: rgba(17, 75, 79, 0.88);
       backdrop-filter: blur(14px);
@@ -56,46 +49,43 @@
     .photo-card:hover {
       transform: translateY(-3px);
       border-color: rgba(247, 198, 0, 0.45);
-      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(247, 198, 0, 0.12);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.55);
     }
     .photo-card.selected {
       border-color: var(--accent-gold);
       box-shadow: 0 0 0 3px rgba(247, 198, 0, 0.25), 0 14px 30px -8px rgba(247, 198, 0, 0.22);
     }
-    .photo-card img {
-      transition: transform 0.45s ease;
-    }
-    .photo-card:hover img {
-      transform: scale(1.04);
-    }
+    .photo-card img { transition: transform 0.45s ease; }
+    .photo-card:hover img { transform: scale(1.04); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    #qrcode img, #qrcode canvas {
-      margin: 0 auto;
-      border-radius: 12px;
-    }
+    #qrcode img, #qrcode canvas { margin: 0 auto; border-radius: 12px; }
     @keyframes popIn {
       0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.2s ease-out; }
-    .toast-enter {
-      animation: toastSlide 0.25s ease-out;
-    }
+    .toast-enter { animation: toastSlide 0.25s ease-out; }
     @keyframes toastSlide {
       from { transform: translate(-50%, 16px); opacity: 0; }
       to { transform: translate(-50%, 0); opacity: 1; }
     }
-    .gold-glow {
-      box-shadow: 0 0 24px rgba(247, 198, 0, 0.22);
-    }
+    .gold-glow { box-shadow: 0 0 24px rgba(247, 198, 0, 0.22); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Embedded Fallback Data (shown until Firebase Cloud Firestore loads) -->
+  <!-- Embedded Store & Firebase Config (Updated cleanly when exporting index.html) -->
   <script id="store-config" type="application/json">
 {
+  "firebaseConfig": {
+    "apiKey": "",
+    "authDomain": "",
+    "projectId": "",
+    "storageBucket": "",
+    "messagingSenderId": "",
+    "appId": ""
+  },
   "settings": {
     "title": "STORE GAME | ستور كيم",
     "subtitle": "كتالوج ألعاب بلايستيشن المعدّل — اختر ألعابك وأرسل القائمة عبر واتساب",
@@ -104,7 +94,7 @@
     "qrUrl": "https://example.com/store-game",
     "adminPin": "1234"
   },
-  "photos": [
+  "demoPhotos": [
     {
       "id": "g1",
       "code": "PS-001",
@@ -157,7 +147,7 @@
 }
   </script>
 
-  <!-- Customer-Facing Header (Read-only for customers) -->
+  <!-- Customer Header -->
   <header class="sticky top-0 z-30 glass-header">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -170,17 +160,21 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 id="albumTitleDisplay" class="text-base sm:text-lg font-extrabold text-white truncate">STORE GAME | ستور كيم</h1>
+          <div class="flex items-center gap-2">
+            <h1 id="albumTitleDisplay" class="text-base sm:text-lg font-extrabold text-white truncate">STORE GAME | ستور كيم</h1>
+            <span id="liveSyncBadge" class="hidden shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              مباشر
+            </span>
+          </div>
           <p id="albumSubtitleDisplay" class="text-xs text-[#D1E3E5] truncate">كتالوج ألعاب بلايستيشن المعدّل — اختر ألعابك وأرسل القائمة عبر واتساب</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <a id="headerWhatsAppLink" href="https://wa.me/9647731144648" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#25D366] hover:bg-[#1DA851] text-white active:scale-95 transition shadow-md">
-          <i data-lucide="message-circle" class="w-4 h-4"></i>
-          <span>واتساب المتجر</span>
-        </a>
-      </div>
+      <a id="headerWhatsAppLink" href="https://wa.me/9647731144648" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#25D366] hover:bg-[#1DA851] text-white active:scale-95 transition shadow-md">
+        <i data-lucide="message-circle" class="w-4 h-4"></i>
+        <span>واتساب المتجر</span>
+      </a>
     </div>
   </header>
 
@@ -220,7 +214,7 @@
       </div>
     </section>
 
-    <!-- Controls: Search + Filters + Selection Actions -->
+    <!-- Controls -->
     <section class="surface-card rounded-2xl p-3.5 sm:p-4 mb-5 shadow-lg space-y-3">
       <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div class="relative flex-1 max-w-md">
@@ -249,6 +243,12 @@
       </div>
     </section>
 
+    <!-- Loading Indicator (for Firestore live load) -->
+    <div id="loadingBar" class="hidden text-center py-4 text-xs text-[#F7C600] font-bold flex items-center justify-center gap-2">
+      <span class="w-4 h-4 border-2 border-[#F7C600] border-t-transparent rounded-full animate-spin"></span>
+      <span>جاري تحديث قائمة الألعاب من Firebase...</span>
+    </div>
+
     <!-- Gallery Grid -->
     <section id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5"></section>
 
@@ -269,7 +269,7 @@
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3 text-xs text-[#7E9295]">
       <div class="flex items-center gap-2">
         <span id="footerBrand">STORE GAME | ستور كيم</span>
-        <span id="publicCloudDot" class="w-2 h-2 rounded-full bg-amber-400" title="جاري الاتصال بقاعدة البيانات..."></span>
+        <span id="footerDbStatus" class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-[#9FB3B6]">وضع المعاينة التجريبي</span>
       </div>
       <button id="openAdminEntryBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#7E9295] hover:text-[#F7C600] hover:bg-white/5 transition" title="دخول صاحب المتجر">
         <i data-lucide="lock" class="w-3.5 h-3.5"></i>
@@ -278,7 +278,7 @@
     </div>
   </footer>
 
-  <!-- Sticky Floating Bottom Action Bar -->
+  <!-- Sticky Floating Bar -->
   <div id="floatingBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-2xl hidden">
     <div class="bg-[#114B4F]/95 backdrop-blur-md text-white rounded-2xl p-3 sm:p-3.5 shadow-2xl border border-[#F7C600]/45 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -314,9 +314,7 @@
       <button id="lbPrevBtn" type="button" class="absolute right-2 sm:-right-12 z-10 w-10 h-10 rounded-full bg-[#1E2428]/90 border border-[#F7C600]/40 hover:bg-[#F7C600] hover:text-[#1E2428] text-white flex items-center justify-center transition" aria-label="اللعبة السابقة">
         <i data-lucide="chevron-right" class="w-6 h-6"></i>
       </button>
-
       <img id="lbImage" src="" alt="معاينة اللعبة" class="max-h-[68vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-white/10 select-none" />
-
       <button id="lbNextBtn" type="button" class="absolute left-2 sm:-left-12 z-10 w-10 h-10 rounded-full bg-[#1E2428]/90 border border-[#F7C600]/40 hover:bg-[#F7C600] hover:text-[#1E2428] text-white flex items-center justify-center transition" aria-label="اللعبة التالية">
         <i data-lucide="chevron-left" class="w-6 h-6"></i>
       </button>
@@ -328,7 +326,7 @@
     </div>
   </div>
 
-  <!-- WhatsApp Review & Send Modal -->
+  <!-- WhatsApp Review Modal -->
   <div id="reviewModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
     <div class="bg-[#1E2428] border border-white/15 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
       <div class="px-5 py-4 border-b border-white/10 bg-[#114B4F]/60 flex items-center justify-between">
@@ -355,17 +353,17 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="customerNameInput" class="block text-xs font-bold text-[#D1E3E5] mb-1">اسم الزبون</label>
-            <input id="customerNameInput" type="text" placeholder="مثال: علي حسين" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:ring-2 focus:ring-[#F7C600]/40 focus:border-[#F7C600]" />
+            <input id="customerNameInput" type="text" placeholder="مثال: علي حسين" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:border-[#F7C600]" />
           </div>
           <div>
             <label for="customerConsoleInput" class="block text-xs font-bold text-[#D1E3E5] mb-1">نوع الجهاز / السوفتوير</label>
-            <input id="customerConsoleInput" type="text" placeholder="مثال: PS4 9.00 / PS4 11.00 / PS5" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:ring-2 focus:ring-[#F7C600]/40 focus:border-[#F7C600]" />
+            <input id="customerConsoleInput" type="text" placeholder="مثال: PS4 9.00 / PS4 11.00 / PS5" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:border-[#F7C600]" />
           </div>
         </div>
 
         <div>
           <label for="customerNotesInput" class="block text-xs font-bold text-[#D1E3E5] mb-1">ملاحظات إضافية (اختياري)</label>
-          <textarea id="customerNotesInput" rows="2" placeholder="مثلاً: تركيب تعريب إذا متوفر، أو نقل على هارد خارجي..." class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:ring-2 focus:ring-[#F7C600]/40 focus:border-[#F7C600] resize-none"></textarea>
+          <textarea id="customerNotesInput" rows="2" placeholder="مثلاً: تركيب تعريب إذا متوفر، أو نقل على هارد خارجي..." class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:border-[#F7C600] resize-none"></textarea>
         </div>
 
         <div>
@@ -390,15 +388,15 @@
     </div>
   </div>
 
-  <!-- Admin PIN Unlock Modal -->
+  <!-- Admin PIN Modal -->
   <div id="pinModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-[#1E2428] border border-[#F7C600]/40 rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-pop text-center">
       <div class="w-12 h-12 rounded-2xl bg-[#114B4F] text-[#F7C600] flex items-center justify-center mx-auto mb-3 border border-[#F7C600]/30">
         <i data-lucide="shield-check" class="w-6 h-6"></i>
       </div>
       <h2 class="text-lg font-extrabold text-white mb-1">دخول لوحة الإدارة</h2>
-      <p class="text-xs text-[#9FB3B6] mb-4">أي لعبة تضيفها أو تعدّلها تُحفظ مباشرة على السحابة وتظهر لكل الزبائن فوراً.</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="أدخل رمز الدخول (PIN)" class="font-tech w-full text-center tracking-widest text-lg px-4 py-3 rounded-xl bg-[#14191C] border border-white/15 text-white mb-2 focus:outline-none focus:ring-2 focus:ring-[#F7C600]/50 focus:border-[#F7C600]" />
+      <p class="text-xs text-[#9FB3B6] mb-4">مخصصة لصاحب المتجر لإدارة الألعاب وربط Firebase.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="أدخل رمز الدخول (PIN)" class="font-tech w-full text-center tracking-widest text-lg px-4 py-3 rounded-xl bg-[#14191C] border border-white/15 text-white mb-2 focus:outline-none focus:border-[#F7C600]" />
       <p id="pinError" class="text-xs text-rose-400 font-bold mb-3 hidden">رمز الدخول غير صحيح</p>
       <div class="flex items-center gap-2 mt-2">
         <button id="pinSubmitBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#F7C600] hover:bg-[#FFD324] text-[#1E2428] font-extrabold text-sm transition">دخول</button>
@@ -412,15 +410,14 @@
   <div id="adminModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4">
     <div class="bg-[#1E2428] border border-white/15 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
 
-      <!-- Admin Header -->
       <div class="px-5 py-4 border-b border-white/10 bg-[#114B4F] flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-[#F7C600] text-[#1E2428] flex items-center justify-center shrink-0">
-            <i data-lucide="cloud" class="w-5 h-5"></i>
+            <i data-lucide="database" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0">
-            <h2 class="text-base font-extrabold text-white truncate">لوحة تحكم ستور كيم (Firebase سحابي)</h2>
-            <p id="cloudStatusText" class="text-[11px] text-[#D1E3E5] truncate">جاري الاتصال بقاعدة البيانات...</p>
+            <h2 class="text-base font-extrabold text-white truncate">لوحة تحكم ستور كيم (Firebase مباشر)</h2>
+            <p id="adminSyncHint" class="text-[11px] text-[#D1E3E5] truncate">اربط Firebase مرة واحدة، وبعدها أي لعبة تضيفها تظهر فوراً للزبائن!</p>
           </div>
         </div>
         <button id="closeAdminBtn" type="button" class="w-9 h-9 rounded-xl bg-black/20 hover:bg-black/35 flex items-center justify-center text-white transition shrink-0">
@@ -428,36 +425,24 @@
         </button>
       </div>
 
-      <!-- Permission Help Banner (shown only if Firestore blocks read/write) -->
-      <div id="firestorePermissionAlert" class="hidden mx-5 mt-4 p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-xs text-rose-100 space-y-2">
-        <p class="font-extrabold text-rose-300">تنبيه: قاعدة بيانات Firestore غير مفعّلة أو تحتاج صلاحية قراءة/كتابة!</p>
-        <p class="text-[11px] leading-relaxed">ادخل إلى لوحة Firebase ← <strong>Firestore Database</strong> ← <strong>Create database</strong> ثم في تبويب <strong>Rules</strong> فعّل القواعد واضغط <strong>Publish</strong>:</p>
-        <pre dir="ltr" class="bg-black/40 p-2.5 rounded-xl text-[11px] text-[#F7C600] overflow-x-auto">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}</pre>
-      </div>
-
-      <!-- Admin Tabs -->
-      <div class="px-5 pt-3 border-b border-white/10 bg-[#14191C] flex items-center gap-2">
-        <button id="tabGamesBtn" type="button" class="px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-[#F7C600] text-[#F7C600] transition">
+      <!-- Tabs -->
+      <div class="px-5 pt-3 border-b border-white/10 bg-[#14191C] flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button id="tabGamesBtn" type="button" class="shrink-0 px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-[#F7C600] text-[#F7C600] transition">
           إدارة الألعاب (<span id="adminGamesCount" class="font-tech">0</span>)
         </button>
-        <button id="tabSettingsBtn" type="button" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition">
+        <button id="tabFirebaseBtn" type="button" class="shrink-0 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition inline-flex items-center gap-1.5">
+          <span id="fbTabDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          ربط Firebase
+        </button>
+        <button id="tabSettingsBtn" type="button" class="shrink-0 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition">
           الإعدادات ورمز QR
         </button>
       </div>
 
-      <!-- Admin Body -->
-      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+      <div class="p-5 overflow-y-auto flex-1">
 
-        <!-- TAB 1: Manage Games -->
+        <!-- TAB 1: Games CRUD -->
         <div id="adminTabGames" class="grid grid-cols-1 lg:grid-cols-5 gap-5">
-          <!-- Add/Edit Game Form -->
           <div class="lg:col-span-2 bg-[#14191C] rounded-2xl border border-white/10 p-4 space-y-3 h-fit">
             <div class="flex items-center justify-between">
               <h3 id="gameFormTitle" class="text-sm font-extrabold text-[#F7C600]">إضافة لعبة جديدة</h3>
@@ -471,10 +456,9 @@ service cloud.firestore {
                 <div id="adminImagePlaceholder" class="flex flex-col items-center gap-1.5 text-[#9FB3B6]">
                   <i data-lucide="image-plus" class="w-7 h-7 text-[#F7C600]"></i>
                   <span class="text-xs font-bold text-white">اضغط لاختيار صورة اللعبة</span>
-                  <span class="text-[10px]">تُضغط وتُرفع تلقائياً إلى السحابة</span>
+                  <span class="text-[10px]">تُضغط تلقائياً للحفظ المجاني في Firestore</span>
                 </div>
               </div>
-              <p id="compressedSizeInfo" class="hidden text-[10px] text-[#9FB3B6] mt-1 text-center font-tech"></p>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -484,7 +468,7 @@ service cloud.firestore {
               </div>
               <div>
                 <label for="adminGameTag" class="block text-[11px] font-bold text-[#D1E3E5] mb-1">شارة اختيارية</label>
-                <input id="adminGameTag" type="text" placeholder="معدّل / معرّبة / جديدة" class="w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-white text-xs focus:outline-none focus:border-[#F7C600]" />
+                <input id="adminGameTag" type="text" placeholder="معرّبة / جديدة" class="w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-white text-xs focus:outline-none focus:border-[#F7C600]" />
               </div>
             </div>
 
@@ -508,37 +492,101 @@ service cloud.firestore {
               </datalist>
             </div>
 
-            <button id="saveGameBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#F7C600] hover:bg-[#FFD324] disabled:opacity-50 text-[#1E2428] font-extrabold text-sm transition inline-flex items-center justify-center gap-2">
-              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-              <span id="saveGameBtnLabel">حفظ ونشر اللعبة مباشرة</span>
+            <button id="saveGameBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#F7C600] hover:bg-[#FFD324] text-[#1E2428] font-extrabold text-sm transition inline-flex items-center justify-center gap-2 disabled:opacity-50">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span id="saveGameBtnLabel">إضافة اللعبة الآن</span>
             </button>
           </div>
 
-          <!-- Existing Games List -->
           <div class="lg:col-span-3 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-extrabold text-white">الألعاب الحالية</h3>
-              <button id="seedDemoGamesBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-[#114B4F] border border-[#F7C600]/45 text-[#F7C600] text-[11px] font-bold hover:bg-[#176368] transition">
-                رفع الألعاب التجريبية إلى السحابة
-              </button>
+              <button id="seedDemoBtn" type="button" class="hidden text-[11px] px-2.5 py-1 rounded-lg bg-[#114B4F] border border-[#F7C600]/40 text-[#F7C600] font-bold hover:bg-[#176368] transition">رفع الألعاب التجريبية إلى Firebase</button>
             </div>
             <div id="adminGamesList" class="space-y-2 max-h-[52vh] overflow-y-auto pl-1"></div>
           </div>
         </div>
 
-        <!-- TAB 2: Store Settings & QR -->
+        <!-- TAB 2: Firebase Setup -->
+        <div id="adminTabFirebase" class="hidden space-y-4">
+          <div id="fbStatusBanner" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs">
+              <i data-lucide="cloud-off" class="w-5 h-5 text-amber-400 shrink-0"></i>
+              <div>
+                <p class="font-extrabold text-amber-200">غير مربوط بـ Firebase بعد</p>
+                <p class="text-[#D1E3E5]">الصق بيانات مشروعك بالأسفل لتفعيل الحفظ السحابي المجاني الفوري (Firestore فقط — بدون بطاقة بنكية).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-3 bg-[#14191C] rounded-2xl border border-white/10 p-4">
+              <h3 class="text-sm font-extrabold text-[#F7C600]">الصق كود firebaseConfig مباشرة</h3>
+              <textarea id="fbSnippetInput" rows="5" dir="ltr" placeholder='const firebaseConfig = {
+  apiKey: "AIza...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  appId: "1:12345:web:abcdef"
+};' class="font-tech w-full p-3 rounded-xl border border-white/15 bg-[#1E2428] text-xs text-white focus:outline-none focus:border-[#F7C600]"></textarea>
+              <button id="parseFbSnippetBtn" type="button" class="w-full py-2 rounded-xl bg-[#114B4F] border border-[#F7C600]/40 text-white text-xs font-bold hover:bg-[#176368] transition">تعبئة الحقول تلقائياً من الكود</button>
+
+              <div class="pt-2 border-t border-white/10">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-[#D1E3E5]">قواعد الأمان (Firestore Rules):</span>
+                  <button id="copyRulesBtn" type="button" class="text-[11px] text-[#F7C600] font-bold hover:underline">نسخ القواعد</button>
+                </div>
+                <pre id="firestoreRulesCode" dir="ltr" class="font-tech bg-[#1E2428] border border-white/10 rounded-xl p-2.5 text-[10px] text-emerald-300 overflow-x-auto leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/{gameId} {
+      allow read, write: if true;
+    }
+    match /config/{docId} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+              </div>
+            </div>
+
+            <div class="space-y-3 bg-[#14191C] rounded-2xl border border-white/10 p-4">
+              <h3 class="text-sm font-extrabold text-white">حقول الربط</h3>
+              <div>
+                <label class="block text-[11px] font-bold text-[#9FB3B6] mb-1">apiKey</label>
+                <input id="fbApiKey" type="text" dir="ltr" class="font-tech w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-xs text-white focus:outline-none focus:border-[#F7C600]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#9FB3B6] mb-1">authDomain</label>
+                <input id="fbAuthDomain" type="text" dir="ltr" class="font-tech w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-xs text-white focus:outline-none focus:border-[#F7C600]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#9FB3B6] mb-1">projectId</label>
+                <input id="fbProjectId" type="text" dir="ltr" class="font-tech w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-xs text-white focus:outline-none focus:border-[#F7C600]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#9FB3B6] mb-1">appId</label>
+                <input id="fbAppId" type="text" dir="ltr" class="font-tech w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-xs text-white focus:outline-none focus:border-[#F7C600]" />
+              </div>
+
+              <button id="saveAndConnectFbBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#F7C600] hover:bg-[#FFD324] text-[#1E2428] font-extrabold text-sm transition">حفظ والاتصال بـ Firebase الآن</button>
+              <p class="text-[11px] text-[#9FB3B6] leading-relaxed">
+                بعد نجاح الاتصال، اضغط بالأسفل على <strong class="text-[#F7C600]">تصدير index.html مع إعدادات Firebase</strong> وارفعه على GitHub <strong>مرة واحدة فقط</strong>. بعدها أي لعبة تضيفها من موبايلك تظهر لكل الزبائن فوراً بدون رفع ملفات مرة أخرى!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Store Settings & QR -->
         <div id="adminTabSettings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-3.5">
             <div>
               <label for="settingTitle" class="block text-xs font-bold text-[#D1E3E5] mb-1">اسم المتجر / الكتالوج</label>
               <input id="settingTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm focus:outline-none focus:border-[#F7C600]" />
             </div>
-
             <div>
               <label for="settingSubtitle" class="block text-xs font-bold text-[#D1E3E5] mb-1">وصف قصير أعلى الصفحة</label>
               <input id="settingSubtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm focus:outline-none focus:border-[#F7C600]" />
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="settingWhatsApp" class="block text-xs font-bold text-[#D1E3E5] mb-1">رقم واتساب المتجر</label>
@@ -549,24 +597,20 @@ service cloud.firestore {
                 <input id="settingLimit" type="number" min="0" max="500" class="font-tech w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm focus:outline-none focus:border-[#F7C600]" />
               </div>
             </div>
-
             <div>
               <label for="settingAdminPin" class="block text-xs font-bold text-[#D1E3E5] mb-1">رمز دخول لوحة الإدارة (PIN)</label>
               <input id="settingAdminPin" type="text" inputmode="numeric" maxlength="10" class="font-tech w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm focus:outline-none focus:border-[#F7C600]" />
             </div>
-
-            <button id="saveSettingsBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#F7C600] hover:bg-[#FFD324] text-[#1E2428] text-sm font-extrabold transition">حفظ الإعدادات على السحابة</button>
+            <button id="saveSettingsBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#114B4F] hover:bg-[#176368] border border-[#F7C600]/45 text-white text-sm font-extrabold transition">حفظ الإعدادات</button>
           </div>
 
           <div class="bg-[#14191C] rounded-2xl border border-[#F7C600]/25 p-4 flex flex-col items-center text-center h-fit">
             <p class="text-xs font-bold text-[#F7C600] mb-2">رمز QR الخاص بكتالوج ستور كيم</p>
             <div id="qrcode" class="bg-white p-3.5 rounded-2xl shadow-lg mb-3 min-w-[180px] min-h-[180px] flex items-center justify-center"></div>
-
             <div class="w-full text-right mb-3">
               <label for="qrUrlInput" class="block text-[11px] font-bold text-[#9FB3B6] mb-1">رابط موقعك على GitHub Pages:</label>
               <input id="qrUrlInput" type="url" dir="ltr" placeholder="https://username.github.io/store-game/" class="font-tech w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-xs text-white focus:outline-none focus:border-[#F7C600]" />
             </div>
-
             <div class="flex items-center gap-2 w-full">
               <button id="downloadQrBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#F7C600] hover:bg-[#FFD324] text-[#1E2428] text-xs font-extrabold transition">
                 <i data-lucide="download" class="w-4 h-4"></i>
@@ -582,63 +626,59 @@ service cloud.firestore {
 
       </div>
 
-      <!-- Footer bar -->
-      <div class="px-5 py-3 border-t border-white/10 bg-[#14191C] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9FB3B6]">
-        <span>المشروع المرتبط: <code class="font-tech text-[#F7C600]">store-game-5ee8a</code> — التعديلات تظهر للزبائن مباشرة بدون إعادة رفع GitHub.</span>
-        <button id="exportHtmlBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E2428] border border-white/15 text-white hover:border-[#F7C600]/50 text-[11px] font-bold transition">
-          <i data-lucide="file-down" class="w-3.5 h-3.5 text-[#F7C600]"></i>
-          نسخة احتياطية HTML
+      <!-- Export Bar -->
+      <div class="p-4 border-t border-white/10 bg-[#14191C] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <p class="text-[11px] text-[#9FB3B6] leading-relaxed">
+          صدّر <code class="font-tech text-[#F7C600]">index.html</code> بعد ربط Firebase وارفعه على GitHub <strong class="text-white">مرة واحدة فقط</strong>.
+        </p>
+        <button id="exportHtmlBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F7C600] hover:bg-[#FFD324] text-[#1E2428] font-extrabold text-sm shadow-lg transition active:scale-[0.98]">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>تصدير index.html مع إعدادات Firebase</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Container -->
+  <!-- Toast -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden toast-enter">
     <div id="toastContent" class="px-4 py-2.5 rounded-full bg-[#1E2428] border border-[#F7C600]/55 text-white text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2"></div>
   </div>
 
   <script>
-    // Firebase Web Configuration (provided by owner)
-    const firebaseConfig = {
-      apiKey: "AIzaSyDyjyxaGzKBjqN-EPQNuzrlJLioIhjFVAo",
-      authDomain: "store-game-5ee8a.firebaseapp.com",
-      projectId: "store-game-5ee8a",
-      storageBucket: "store-game-5ee8a.firebasestorage.app",
-      messagingSenderId: "537230928624",
-      appId: "1:537230928624:web:b04e6569979c1a40083035",
-      measurementId: "G-CY5YXZCZXR"
-    };
-
-    let db = null;
-    let cloudStatus = 'connecting'; // 'connected' | 'empty' | 'error' | 'offline'
-
     function loadEmbeddedConfig() {
       try {
         const el = document.getElementById('store-config');
-        if (el && el.textContent.trim()) {
-          return JSON.parse(el.textContent);
-        }
-      } catch (e) {
-        // fallback below
-      }
-      return {
-        settings: {
-          title: 'STORE GAME | ستور كيم',
-          subtitle: 'كتالوج ألعاب بلايستيشن المعدّل — اختر ألعابك وأرسل القائمة عبر واتساب',
-          whatsapp: '9647731144648',
-          limit: 0,
-          qrUrl: 'https://example.com/store-game',
-          adminPin: '1234'
-        },
-        photos: []
-      };
+        if (el && el.textContent.trim()) return JSON.parse(el.textContent);
+      } catch (e) {}
+      return { firebaseConfig: {}, settings: { whatsapp: '9647731144648', adminPin: '1234' }, demoPhotos: [] };
     }
 
     const INITIAL_CONFIG = loadEmbeddedConfig();
-    const SELECTION_STORAGE_KEY = 'sg_customer_selected_v1';
+    const SELECTION_STORAGE_KEY = 'sg_fb_customer_selected_v1';
+    const FB_OVERRIDE_KEY = 'sg_fb_config_override_v1';
+
+    function sanitizePhone(phone) {
+      return String(phone || '').replace(/[^\d]/g, '');
+    }
+
+    function isValidFbConfig(cfg) {
+      return Boolean(cfg && cfg.apiKey && cfg.projectId && cfg.appId);
+    }
+
+    function getInitialFbConfig() {
+      if (isValidFbConfig(INITIAL_CONFIG.firebaseConfig)) return INITIAL_CONFIG.firebaseConfig;
+      try {
+        const raw = localStorage.getItem(FB_OVERRIDE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (isValidFbConfig(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return { apiKey: '', authDomain: '', projectId: '', storageBucket: '', messagingSenderId: '', appId: '' };
+    }
 
     const state = {
+      firebaseConfig: getInitialFbConfig(),
       settings: {
         title: INITIAL_CONFIG.settings?.title || 'STORE GAME | ستور كيم',
         subtitle: INITIAL_CONFIG.settings?.subtitle || 'كتالوج ألعاب بلايستيشن المعدّل — اختر ألعابك وأرسل القائمة عبر واتساب',
@@ -647,9 +687,8 @@ service cloud.firestore {
         qrUrl: INITIAL_CONFIG.settings?.qrUrl || 'https://example.com/store-game',
         adminPin: String(INITIAL_CONFIG.settings?.adminPin || '1234')
       },
-      photos: Array.isArray(INITIAL_CONFIG.photos) ? INITIAL_CONFIG.photos.slice() : [],
-      demoPhotosBackup: Array.isArray(INITIAL_CONFIG.photos) ? INITIAL_CONFIG.photos.slice() : [],
-      hasCloudGames: false,
+      photos: Array.isArray(INITIAL_CONFIG.demoPhotos) ? INITIAL_CONFIG.demoPhotos.slice() : [],
+      demoPhotos: Array.isArray(INITIAL_CONFIG.demoPhotos) ? INITIAL_CONFIG.demoPhotos.slice() : [],
       selectedIds: [],
       filterStatus: 'all',
       filterCategory: 'all',
@@ -657,119 +696,121 @@ service cloud.firestore {
       lightboxIndex: -1,
       adminUnlocked: false,
       editingGameId: null,
-      draftImageSrc: ''
+      draftImageSrc: '',
+      fbConnected: false
     };
 
-    function sanitizePhone(phone) {
-      return String(phone || '').replace(/[^\d]/g, '');
-    }
+    // Firebase modular handles
+    let fb = null;
+    let unsubGames = null;
+    let unsubConfig = null;
 
-    function setCloudStatus(status, text) {
-      cloudStatus = status;
-      const dot = document.getElementById('publicCloudDot');
-      const statusEl = document.getElementById('cloudStatusText');
-      const permAlert = document.getElementById('firestorePermissionAlert');
-      const seedBtn = document.getElementById('seedDemoGamesBtn');
-
-      if (status === 'connected') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        dot.title = 'متصل بالسحابة — التحديثات مباشرة';
-        if (statusEl) statusEl.textContent = text || 'متصل بقاعدة بيانات Firebase مباشرة (store-game-5ee8a)';
-        if (permAlert) permAlert.classList.add('hidden');
-        if (seedBtn) seedBtn.classList.add('hidden');
-      } else if (status === 'empty') {
-        dot.className = 'w-2 h-2 rounded-full bg-[#F7C600]';
-        dot.title = 'متصل — بانتظار إضافة أول لعبة سحابية';
-        if (statusEl) statusEl.textContent = text || 'متصل بـ Firebase (قاعدة البيانات فارغة حالياً — أضف أول لعبة!)';
-        if (permAlert) permAlert.classList.add('hidden');
-        if (seedBtn) seedBtn.classList.remove('hidden');
-      } else if (status === 'error') {
-        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        dot.title = 'خطأ في الاتصال أو صلاحيات Firestore';
-        if (statusEl) statusEl.textContent = text || 'تعذّر الوصول لقاعدة البيانات — راجع صلاحيات Firestore بالأسفل';
-        if (permAlert) permAlert.classList.remove('hidden');
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        dot.title = 'وضع العرض المحلي';
-        if (statusEl) statusEl.textContent = text || 'وضع محلي — تأكد من الاتصال بالإنترنت';
+    async function connectFirebase(cfg, showFeedback = false) {
+      if (!isValidFbConfig(cfg)) {
+        updateFbStatusUI(false, 'غير مربوط بـ Firebase بعد');
+        return false;
       }
-    }
 
-    function initFirebase() {
-      if (typeof firebase === 'undefined') {
-        setCloudStatus('offline', 'تعذّر تحميل مكتبة Firebase (وضع محلي)');
-        return;
-      }
+      document.getElementById('loadingBar').classList.remove('hidden');
       try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        db = firebase.firestore();
+        const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+        const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
 
-        // Listen to live settings changes
-        db.collection('settings').doc('main').onSnapshot((doc) => {
-          if (doc.exists) {
-            const d = doc.data() || {};
-            if (d.title) state.settings.title = d.title;
-            if (typeof d.subtitle === 'string') state.settings.subtitle = d.subtitle;
-            if (d.whatsapp) state.settings.whatsapp = sanitizePhone(d.whatsapp);
-            if (typeof d.limit !== 'undefined') state.settings.limit = Math.max(0, Number(d.limit) || 0);
-            if (d.qrUrl) state.settings.qrUrl = d.qrUrl;
-            if (d.adminPin) state.settings.adminPin = String(d.adminPin);
+        const existing = appMod.getApps().find(a => a.name === 'storegame');
+        const app = existing ? existing : appMod.initializeApp(cfg, 'storegame');
+        const db = fsMod.getFirestore(app);
+        fb = { db, fsMod };
+
+        if (unsubGames) unsubGames();
+        if (unsubConfig) unsubConfig();
+
+        unsubConfig = fsMod.onSnapshot(fsMod.doc(db, 'config', 'store'), (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            state.settings = {
+              ...state.settings,
+              title: d.title || state.settings.title,
+              subtitle: d.subtitle ?? state.settings.subtitle,
+              whatsapp: sanitizePhone(d.whatsapp || state.settings.whatsapp || '9647731144648'),
+              limit: Number(d.limit) || 0,
+              qrUrl: d.qrUrl || state.settings.qrUrl,
+              adminPin: String(d.adminPin || state.settings.adminPin || '1234')
+            };
             renderHeaderAndStats();
-            if (!document.getElementById('adminModal').classList.contains('hidden')) {
-              syncSettingsInputs();
-            }
           }
         }, (err) => {
-          if (err && err.code === 'permission-denied') {
-            setCloudStatus('error');
-          }
+          console.warn('Firestore config read error:', err);
         });
 
-        // Listen to live games catalog changes
-        db.collection('games').orderBy('order', 'asc').onSnapshot((snapshot) => {
-          if (snapshot.empty) {
-            state.hasCloudGames = false;
-            setCloudStatus('empty');
-            // Keep showing demo photos until owner adds their first game to cloud
-            if (state.photos.length === 0) {
-              state.photos = state.demoPhotosBackup.slice();
-            }
-            render();
-            if (!document.getElementById('adminModal').classList.contains('hidden')) renderAdminList();
-            return;
-          }
-
-          state.hasCloudGames = true;
-          state.photos = snapshot.docs.map(doc => {
-            const d = doc.data() || {};
-            return {
-              id: doc.id,
-              code: d.code || 'PS-000',
-              title: d.title || 'لعبة بلايستيشن',
+        const gamesQ = fsMod.query(fsMod.collection(db, 'games'), fsMod.orderBy('createdAt', 'desc'));
+        unsubGames = fsMod.onSnapshot(gamesQ, (snapshot) => {
+          const list = [];
+          snapshot.forEach(docSnap => {
+            const d = docSnap.data();
+            list.push({
+              id: docSnap.id,
+              code: d.code || 'PS-001',
+              title: d.title || '',
               category: d.category || 'ألعاب بلايستيشن',
               tag: d.tag || '',
               src: d.src || '',
-              order: typeof d.order === 'number' ? d.order : 999
-            };
+              createdAt: d.createdAt || 0
+            });
           });
-          // Clean up any selected IDs that no longer exist
-          state.selectedIds = state.selectedIds.filter(id => state.photos.some(p => p.id === id));
-          saveSelection();
-          setCloudStatus('connected');
+          state.photos = list;
+          state.selectedIds = state.selectedIds.filter(id => list.some(p => p.id === id));
+          state.fbConnected = true;
+          document.getElementById('loadingBar').classList.add('hidden');
+          updateFbStatusUI(true, `متصل مباشرة بمشروع ${cfg.projectId}`);
           render();
-          if (!document.getElementById('adminModal').classList.contains('hidden')) renderAdminList();
+          if (state.adminUnlocked) renderAdminList();
         }, (err) => {
-          console.error('Firestore read error:', err);
-          setCloudStatus('error', err && err.code === 'permission-denied'
-            ? 'صلاحيات Firestore تمنع القراءة — اضبط Rules بالأسفل'
-            : 'تعذّر الاتصال بـ Firestore (تأكد من إنشاء قاعدة البيانات)');
+          console.warn('Firestore games read error:', err);
+          document.getElementById('loadingBar').classList.add('hidden');
+          updateFbStatusUI(false, 'تعذّر القراءة من Firestore — تحقق من القواعد (Rules)');
+          if (showFeedback) showToast('تعذّر الاتصال بـ Firestore — راجع القواعد', 'alert-circle');
         });
-      } catch (e) {
-        console.error('Firebase init error:', e);
-        setCloudStatus('offline', 'خطأ في تهيئة Firebase');
+
+        if (showFeedback) showToast('تم الاتصال بـ Firebase بنجاح!');
+        return true;
+      } catch (err) {
+        console.warn('Firebase init error:', err);
+        document.getElementById('loadingBar').classList.add('hidden');
+        updateFbStatusUI(false, 'بيانات الربط غير صالحة أو لا يوجد إنترنت');
+        if (showFeedback) showToast('تعذّر الاتصال بـ Firebase', 'alert-circle');
+        return false;
       }
+    }
+
+    function updateFbStatusUI(connected, msg) {
+      state.fbConnected = connected;
+      const liveBadge = document.getElementById('liveSyncBadge');
+      const footerStatus = document.getElementById('footerDbStatus');
+      const dot = document.getElementById('fbTabDot');
+      const banner = document.getElementById('fbStatusBanner');
+      const seedBtn = document.getElementById('seedDemoBtn');
+      const hint = document.getElementById('adminSyncHint');
+
+      if (connected) {
+        liveBadge.classList.remove('hidden');
+        footerStatus.textContent = 'متصل سحابياً';
+        footerStatus.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        seedBtn.classList.toggle('hidden', state.photos.length > 0);
+        hint.textContent = 'التعديلات تُحفظ مباشرة في Firebase وتظهر لكل الزبائن فوراً!';
+        banner.className = 'p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-between gap-3';
+        banner.innerHTML = `<div class="flex items-center gap-2.5 text-xs"><i data-lucide="cloud-check" class="w-5 h-5 text-emerald-400 shrink-0"></i><div><p class="font-extrabold text-emerald-200">${escapeHtml(msg)}</p><p class="text-[#D1E3E5]">أي لعبة تضيفها أو تحذفها تتحدث عند كل الزبائن مباشرة بدون إعادة رفع الملف.</p></div></div>`;
+      } else {
+        liveBadge.classList.add('hidden');
+        footerStatus.textContent = 'وضع المعاينة التجريبي';
+        footerStatus.className = 'text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-[#9FB3B6]';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        seedBtn.classList.add('hidden');
+        hint.textContent = 'اربط Firebase مرة واحدة، وبعدها أي لعبة تضيفها تظهر فوراً للزبائن!';
+        banner.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-between gap-3';
+        banner.innerHTML = `<div class="flex items-center gap-2.5 text-xs"><i data-lucide="cloud-off" class="w-5 h-5 text-amber-400 shrink-0"></i><div><p class="font-extrabold text-amber-200">${escapeHtml(msg)}</p><p class="text-[#D1E3E5]">الصق بيانات مشروعك بالأسفل لتفعيل الحفظ السحابي المجاني الفوري (Firestore فقط — بدون بطاقة بنكية).</p></div></div>`;
+      }
+      if (window.lucide) lucide.createIcons();
     }
 
     function loadSelection() {
@@ -777,42 +818,26 @@ service cloud.firestore {
         const raw = localStorage.getItem(SELECTION_STORAGE_KEY);
         if (!raw) return;
         const ids = JSON.parse(raw);
-        if (Array.isArray(ids)) {
-          state.selectedIds = ids.filter(id => state.photos.some(p => p.id === id));
-        }
-      } catch (e) {
-        // ignore storage errors
-      }
+        if (Array.isArray(ids)) state.selectedIds = ids;
+      } catch (e) {}
     }
 
     function saveSelection() {
-      try {
-        localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(state.selectedIds));
-      } catch (e) {
-        // ignore storage errors
-      }
+      try { localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(state.selectedIds)); } catch (e) {}
     }
 
     let toastTimer = null;
     function showToast(msg, iconName = 'check-circle-2') {
       const toast = document.getElementById('toast');
-      const content = document.getElementById('toastContent');
-      content.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-[#F7C600]"></i><span>${msg}</span>`;
+      document.getElementById('toastContent').innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-[#F7C600]"></i><span>${msg}</span>`;
       toast.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3000);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
     }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function getFilteredPhotos() {
@@ -832,9 +857,8 @@ service cloud.firestore {
 
     function toggleSelect(photoId) {
       const idx = state.selectedIds.indexOf(photoId);
-      if (idx >= 0) {
-        state.selectedIds.splice(idx, 1);
-      } else {
+      if (idx >= 0) state.selectedIds.splice(idx, 1);
+      else {
         const lim = Number(state.settings.limit) || 0;
         if (lim > 0 && state.selectedIds.length >= lim) {
           showToast(`الحد الأقصى المسموح هو ${lim} ألعاب`, 'alert-circle');
@@ -853,19 +877,12 @@ service cloud.firestore {
       const container = document.getElementById('categoryPills');
       container.innerHTML = cats.map(cat => {
         const active = state.filterCategory === cat;
-        const label = cat === 'all' ? 'كل التصنيفات' : cat;
         return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-pill px-3 py-1.5 rounded-full text-xs font-bold transition ${
-          active
-            ? 'bg-[#114B4F] text-[#F7C600] border border-[#F7C600]/60'
-            : 'bg-[#14191C] border border-white/10 text-[#CBD5E1] hover:border-white/25'
-        }">${escapeHtml(label)}</button>`;
+          active ? 'bg-[#114B4F] text-[#F7C600] border border-[#F7C600]/60' : 'bg-[#14191C] border border-white/10 text-[#CBD5E1] hover:border-white/25'
+        }">${escapeHtml(cat === 'all' ? 'كل التصنيفات' : cat)}</button>`;
       }).join('');
-
       container.querySelectorAll('.cat-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filterCategory = btn.dataset.cat;
-          render();
-        });
+        btn.addEventListener('click', () => { state.filterCategory = btn.dataset.cat; render(); });
       });
     }
 
@@ -876,7 +893,6 @@ service cloud.firestore {
       document.getElementById('footerBrand').textContent = state.settings.title;
       const phone = sanitizePhone(state.settings.whatsapp);
       document.getElementById('headerWhatsAppLink').href = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
-
       document.getElementById('statTotal').textContent = state.photos.length;
       document.getElementById('statSelected').textContent = state.selectedIds.length;
       document.getElementById('pillSelectedCount').textContent = state.selectedIds.length;
@@ -884,11 +900,9 @@ service cloud.firestore {
       document.getElementById('statLimit').textContent = lim > 0 ? `${lim} ألعاب` : 'مفتوح';
 
       document.querySelectorAll('.status-pill').forEach(btn => {
-        const isActive = btn.dataset.status === state.filterStatus;
+        const active = btn.dataset.status === state.filterStatus;
         btn.className = `status-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-          isActive
-            ? 'bg-[#F7C600] text-[#1E2428] shadow-sm'
-            : 'bg-[#14191C] text-[#CBD5E1] border border-white/10 hover:border-white/25'
+          active ? 'bg-[#F7C600] text-[#1E2428] shadow-sm' : 'bg-[#14191C] text-[#CBD5E1] border border-white/10 hover:border-white/25'
         }`;
       });
     }
@@ -896,41 +910,24 @@ service cloud.firestore {
     function renderFloatingBar() {
       const bar = document.getElementById('floatingBar');
       const count = state.selectedIds.length;
-      if (count === 0) {
-        bar.classList.add('hidden');
-        return;
-      }
+      if (count === 0) { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
       const labelEl = document.getElementById('floatingCountLabel');
-      if (count === 1) {
-        labelEl.innerHTML = 'تم اختيار <span id="floatingCount" class="text-[#F7C600]">لعبة واحدة</span>';
-      } else if (count === 2) {
-        labelEl.innerHTML = 'تم اختيار <span id="floatingCount" class="text-[#F7C600]">لعبتين</span>';
-      } else if (count >= 3 && count <= 10) {
-        labelEl.innerHTML = `تم اختيار <span id="floatingCount" class="font-tech text-[#F7C600]">${count}</span> ألعاب`;
-      } else {
-        labelEl.innerHTML = `تم اختيار <span id="floatingCount" class="font-tech text-[#F7C600]">${count}</span> لعبة`;
-      }
+      if (count === 1) labelEl.innerHTML = 'تم اختيار <span id="floatingCount" class="text-[#F7C600]">لعبة واحدة</span>';
+      else if (count === 2) labelEl.innerHTML = 'تم اختيار <span id="floatingCount" class="text-[#F7C600]">لعبتين</span>';
+      else if (count >= 3 && count <= 10) labelEl.innerHTML = `تم اختيار <span id="floatingCount" class="font-tech text-[#F7C600]">${count}</span> ألعاب`;
+      else labelEl.innerHTML = `تم اختيار <span id="floatingCount" class="font-tech text-[#F7C600]">${count}</span> لعبة`;
 
-      const thumbs = state.selectedIds
-        .slice(0, 4)
-        .map(id => state.photos.find(p => p.id === id))
-        .filter(Boolean);
+      const thumbs = state.selectedIds.slice(0, 4).map(id => state.photos.find(p => p.id === id)).filter(Boolean);
       document.getElementById('floatingThumbs').innerHTML = thumbs
-        .map(p => `<img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.code)}" class="w-9 h-9 rounded-full object-cover border-2 border-[#F7C600] bg-[#1E2428]" />`)
-        .join('');
+        .map(p => `<img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.code)}" class="w-9 h-9 rounded-full object-cover border-2 border-[#F7C600] bg-[#1E2428]" />`).join('');
     }
 
     function renderGallery() {
       const grid = document.getElementById('galleryGrid');
       const empty = document.getElementById('emptyState');
       const filtered = getFilteredPhotos();
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
+      if (filtered.length === 0) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
 
       grid.innerHTML = filtered.map(photo => {
@@ -940,55 +937,31 @@ service cloud.firestore {
             <div class="relative aspect-[4/3] overflow-hidden bg-[#14191C] cursor-pointer" data-preview="${escapeHtml(photo.id)}">
               <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.title)}" loading="lazy" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-t from-[#1E2428]/90 via-transparent to-black/30 pointer-events-none"></div>
-
-              <span class="font-tech absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-[#1E2428]/90 border border-[#F7C600]/45 backdrop-blur-sm text-[#F7C600] text-[10px] sm:text-xs font-bold tracking-wider">
-                ${escapeHtml(photo.code)}
-              </span>
-
+              <span class="font-tech absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-[#1E2428]/90 border border-[#F7C600]/45 backdrop-blur-sm text-[#F7C600] text-[10px] sm:text-xs font-bold tracking-wider">${escapeHtml(photo.code)}</span>
               <button type="button" data-toggle="${escapeHtml(photo.id)}" aria-label="${selected ? 'إلغاء الاختيار' : 'اختيار اللعبة'}" class="absolute top-2.5 left-2.5 w-9 h-9 rounded-full flex items-center justify-center transition shadow-md active:scale-90 ${
-                selected
-                  ? 'bg-[#F7C600] text-[#1E2428]'
-                  : 'bg-[#1E2428]/85 border border-white/20 text-white hover:border-[#F7C600]'
-              }">
-                <i data-lucide="${selected ? 'check' : 'plus'}" class="w-4 h-4 stroke-[3]"></i>
-              </button>
-
+                selected ? 'bg-[#F7C600] text-[#1E2428]' : 'bg-[#1E2428]/85 border border-white/20 text-white hover:border-[#F7C600]'
+              }"><i data-lucide="${selected ? 'check' : 'plus'}" class="w-4 h-4 stroke-[3]"></i></button>
               ${photo.tag ? `<span class="absolute bottom-2 right-2.5 px-2 py-0.5 rounded-md bg-[#114B4F]/90 text-[#E6F4F5] text-[10px] font-bold border border-white/10 pointer-events-none">${escapeHtml(photo.tag)}</span>` : ''}
-
-              <span class="absolute bottom-2 left-2.5 opacity-0 group-hover:opacity-100 transition bg-black/70 text-white rounded-lg px-2 py-0.5 text-[10px] font-bold inline-flex items-center gap-1 pointer-events-none">
-                <i data-lucide="maximize-2" class="w-3 h-3 text-[#F7C600]"></i>
-                معاينة
-              </span>
             </div>
-
             <div class="p-3 flex items-center justify-between gap-2 bg-[#1E2428]">
               <div class="min-w-0">
                 <h3 class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(photo.title)}</h3>
                 <p class="text-[11px] text-[#9FB3B6] truncate">${escapeHtml(photo.category)}</p>
               </div>
               <button type="button" data-toggle="${escapeHtml(photo.id)}" class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition ${
-                selected
-                  ? 'bg-[#F7C600] text-[#1E2428] hover:bg-[#FFD324]'
-                  : 'bg-[#114B4F] text-white border border-white/10 hover:border-[#F7C600]/60'
-              }">
-                ${selected ? 'محددة' : 'اختيار'}
-              </button>
+                selected ? 'bg-[#F7C600] text-[#1E2428] hover:bg-[#FFD324]' : 'bg-[#114B4F] text-white border border-white/10 hover:border-[#F7C600]/60'
+              }">${selected ? 'محددة' : 'اختيار'}</button>
             </div>
           </article>
         `;
       }).join('');
 
       grid.querySelectorAll('[data-toggle]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleSelect(btn.dataset.toggle);
-        });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); toggleSelect(btn.dataset.toggle); });
       });
-
       grid.querySelectorAll('[data-preview]').forEach(el => {
         el.addEventListener('click', () => {
-          const list = getFilteredPhotos();
-          const idx = list.findIndex(p => p.id === el.dataset.preview);
+          const idx = getFilteredPhotos().findIndex(p => p.id === el.dataset.preview);
           openLightbox(idx);
         });
       });
@@ -1002,58 +975,43 @@ service cloud.firestore {
       if (window.lucide) lucide.createIcons();
     }
 
-    // Lightbox logic
+    // Lightbox
     function openLightbox(idx) {
       const list = getFilteredPhotos();
       if (idx < 0 || idx >= list.length) return;
       state.lightboxIndex = idx;
       const modal = document.getElementById('lightboxModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       updateLightboxUI();
     }
-
     function closeLightbox() {
       state.lightboxIndex = -1;
       const modal = document.getElementById('lightboxModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     }
-
     function updateLightboxUI() {
       const list = getFilteredPhotos();
-      if (state.lightboxIndex < 0 || state.lightboxIndex >= list.length) {
-        closeLightbox();
-        return;
-      }
+      if (state.lightboxIndex < 0 || state.lightboxIndex >= list.length) { closeLightbox(); return; }
       const photo = list[state.lightboxIndex];
       const selected = state.selectedIds.includes(photo.id);
       document.getElementById('lbImage').src = photo.src;
       document.getElementById('lbCode').textContent = photo.code;
       document.getElementById('lbTitle').textContent = photo.title;
       document.getElementById('lbCounter').textContent = `${state.lightboxIndex + 1} / ${list.length}`;
-
       const btn = document.getElementById('lbSelectBtn');
       btn.className = `inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-extrabold text-sm transition active:scale-95 shadow-lg ${
-        selected
-          ? 'bg-[#F7C600] text-[#1E2428] hover:bg-[#FFD324]'
-          : 'bg-[#114B4F] text-white border border-[#F7C600]/45 hover:bg-[#176368]'
+        selected ? 'bg-[#F7C600] text-[#1E2428] hover:bg-[#FFD324]' : 'bg-[#114B4F] text-white border border-[#F7C600]/45 hover:bg-[#176368]'
       }`;
-      btn.innerHTML = selected
-        ? `<i data-lucide="check" class="w-4 h-4"></i><span>تم الاختيار (إزالة)</span>`
-        : `<i data-lucide="plus" class="w-4 h-4"></i><span>إضافة إلى اختياري</span>`;
+      btn.innerHTML = selected ? `<i data-lucide="check" class="w-4 h-4"></i><span>تم الاختيار (إزالة)</span>` : `<i data-lucide="plus" class="w-4 h-4"></i><span>إضافة إلى اختياري</span>`;
       if (window.lucide) lucide.createIcons();
     }
 
-    // WhatsApp Review Modal
+    // WhatsApp Review
     function buildWhatsAppMessage() {
-      const selectedPhotos = state.selectedIds
-        .map(id => state.photos.find(p => p.id === id))
-        .filter(Boolean);
+      const selectedPhotos = state.selectedIds.map(id => state.photos.find(p => p.id === id)).filter(Boolean);
       const name = document.getElementById('customerNameInput').value.trim();
       const consoleInfo = document.getElementById('customerConsoleInput').value.trim();
       const notes = document.getElementById('customerNotesInput').value.trim();
-
       const lines = [
         `مرحباً، هذه قائمة الألعاب المختارة من "${state.settings.title}":`,
         `عدد الألعاب: ${selectedPhotos.length}`,
@@ -1067,127 +1025,62 @@ service cloud.firestore {
     }
 
     function updateReviewModal() {
-      const selectedPhotos = state.selectedIds
-        .map(id => state.photos.find(p => p.id === id))
-        .filter(Boolean);
+      const selectedPhotos = state.selectedIds.map(id => state.photos.find(p => p.id === id)).filter(Boolean);
       document.getElementById('reviewCount').textContent = selectedPhotos.length;
-
       const listEl = document.getElementById('reviewSelectedList');
-      if (selectedPhotos.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-[#9FB3B6]">لم تختر أي ألعاب بعد.</p>`;
-      } else {
-        listEl.innerHTML = selectedPhotos.map(p => `
+      listEl.innerHTML = selectedPhotos.length === 0
+        ? `<p class="text-xs text-[#9FB3B6]">لم تختر أي ألعاب بعد.</p>`
+        : selectedPhotos.map(p => `
           <div class="inline-flex items-center gap-1.5 pl-1.5 pr-1 py-1 rounded-xl bg-[#14191C] border border-[#F7C600]/30">
             <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.code)}" class="w-7 h-7 rounded-lg object-cover" />
             <span class="font-tech text-xs font-bold text-[#F7C600]">${escapeHtml(p.code)}</span>
-            <button type="button" data-remove="${escapeHtml(p.id)}" class="w-5 h-5 rounded-md hover:bg-rose-500/20 text-[#9FB3B6] hover:text-rose-300 flex items-center justify-center transition" aria-label="حذف">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        `).join('');
-
-        listEl.querySelectorAll('[data-remove]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            toggleSelect(btn.dataset.remove);
-            updateReviewModal();
-            if (state.selectedIds.length === 0) closeReviewModal();
-          });
+            <button type="button" data-remove="${escapeHtml(p.id)}" class="w-5 h-5 rounded-md hover:bg-rose-500/20 text-[#9FB3B6] hover:text-rose-300 flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>`).join('');
+      listEl.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleSelect(btn.dataset.remove);
+          updateReviewModal();
+          if (state.selectedIds.length === 0) closeReviewModal();
         });
-      }
-
-      const message = buildWhatsAppMessage();
-      document.getElementById('messagePreview').textContent = message;
+      });
+      const msg = buildWhatsAppMessage();
+      document.getElementById('messagePreview').textContent = msg;
       const phone = sanitizePhone(state.settings.whatsapp);
-      const waBase = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
-      document.getElementById('sendWhatsAppLink').href = `${waBase}?text=${encodeURIComponent(message)}`;
+      document.getElementById('sendWhatsAppLink').href = `${phone ? `https://wa.me/${phone}` : 'https://wa.me/'}?text=${encodeURIComponent(msg)}`;
       if (window.lucide) lucide.createIcons();
     }
 
     function openReviewModal() {
-      if (state.selectedIds.length === 0) {
-        showToast('اختر لعبة واحدة على الأقل أولاً', 'alert-circle');
-        return;
-      }
+      if (state.selectedIds.length === 0) { showToast('اختر لعبة واحدة على الأقل أولاً', 'alert-circle'); return; }
       const modal = document.getElementById('reviewModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       updateReviewModal();
     }
-
     function closeReviewModal() {
       const modal = document.getElementById('reviewModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     }
 
     function copyText(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('تم النسخ إلى الحافظة');
-        }).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
+        navigator.clipboard.writeText(text).then(() => showToast('تم النسخ إلى الحافظة')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
     }
-
     function fallbackCopy(text) {
       const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('تم النسخ إلى الحافظة');
-      } catch (e) {
-        showToast('لم يتم النسخ تلقائياً', 'alert-circle');
-      }
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('تم النسخ إلى الحافظة'); } catch (e) {}
       document.body.removeChild(ta);
     }
 
     function generateQr(urlText) {
       const box = document.getElementById('qrcode');
       box.innerHTML = '';
-      const target = (urlText || '').trim() || 'https://example.com/store-game';
-      if (typeof QRCode === 'undefined') {
-        box.innerHTML = `<div class="p-4 text-xs text-stone-600">تعذر تحميل مكتبة QR حالياً.</div>`;
-        return;
-      }
+      if (typeof QRCode === 'undefined') { box.innerHTML = `<div class="p-4 text-xs text-stone-600">تعذر تحميل مكتبة QR حالياً.</div>`; return; }
       try {
-        new QRCode(box, {
-          text: target,
-          width: 170,
-          height: 170,
-          colorDark: '#114B4F',
-          colorLight: '#FFFFFF',
-          correctLevel: QRCode.CorrectLevel.H
-        });
-      } catch (e) {
-        box.innerHTML = `<div class="p-4 text-xs text-stone-600">الرابط غير صالح لإنشاء رمز QR.</div>`;
-      }
-    }
-
-    // Compress image to stay comfortably inside Firestore's free Spark plan 1MB doc limit
-    function compressImageToDataUrl(source, maxW = 720, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onerror = () => reject(new Error('image_load_error'));
-        img.onload = () => {
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          let out = canvas.toDataURL('image/jpeg', quality);
-          if (out.length > 750000) {
-            out = canvas.toDataURL('image/jpeg', 0.6);
-          }
-          resolve(out);
-        };
-        img.src = source;
-      });
+        new QRCode(box, { text: (urlText || '').trim() || 'https://example.com/store-game', width: 170, height: 170, colorDark: '#114B4F', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H });
+      } catch (e) { box.innerHTML = `<div class="p-4 text-xs text-stone-600">الرابط غير صالح.</div>`; }
     }
 
     function compressImageFile(file) {
@@ -1195,41 +1088,40 @@ service cloud.firestore {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('read_error'));
         reader.onload = (ev) => {
-          compressImageToDataUrl(ev.target.result).then(resolve).catch(reject);
+          const img = new Image();
+          img.onerror = () => reject(new Error('img_error'));
+          img.onload = () => {
+            const maxW = 800;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
       });
     }
 
-    // Admin PIN & Modal logic
+    // Admin panel
     function openPinModal() {
-      if (state.adminUnlocked) {
-        openAdminModal();
-        return;
-      }
+      if (state.adminUnlocked) { openAdminModal(); return; }
       document.getElementById('pinInput').value = '';
       document.getElementById('pinError').classList.add('hidden');
       const modal = document.getElementById('pinModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       setTimeout(() => document.getElementById('pinInput').focus(), 50);
     }
-
     function closePinModal() {
       const modal = document.getElementById('pinModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     }
-
     function verifyPin() {
-      const entered = document.getElementById('pinInput').value.trim();
-      if (entered === String(state.settings.adminPin || '1234')) {
-        state.adminUnlocked = true;
-        closePinModal();
-        openAdminModal();
-      } else {
-        document.getElementById('pinError').classList.remove('hidden');
-      }
+      if (document.getElementById('pinInput').value.trim() === String(state.settings.adminPin || '1234')) {
+        state.adminUnlocked = true; closePinModal(); openAdminModal();
+      } else document.getElementById('pinError').classList.remove('hidden');
     }
 
     function getNextGameCode() {
@@ -1242,10 +1134,9 @@ service cloud.firestore {
     }
 
     function resetGameForm() {
-      state.editingGameId = null;
-      state.draftImageSrc = '';
+      state.editingGameId = null; state.draftImageSrc = '';
       document.getElementById('gameFormTitle').textContent = 'إضافة لعبة جديدة';
-      document.getElementById('saveGameBtnLabel').textContent = 'حفظ ونشر اللعبة مباشرة';
+      document.getElementById('saveGameBtnLabel').textContent = state.fbConnected ? 'نشر اللعبة مباشرة على Firebase' : 'إضافة اللعبة (تجريبي)';
       document.getElementById('cancelEditGameBtn').classList.add('hidden');
       document.getElementById('adminGameCode').value = getNextGameCode();
       document.getElementById('adminGameTitle').value = '';
@@ -1254,44 +1145,33 @@ service cloud.firestore {
       document.getElementById('adminImagePreview').src = '';
       document.getElementById('adminImagePreview').classList.add('hidden');
       document.getElementById('adminImagePlaceholder').classList.remove('hidden');
-      document.getElementById('compressedSizeInfo').classList.add('hidden');
     }
 
     function loadGameIntoForm(gameId) {
-      const game = state.photos.find(p => p.id === gameId);
-      if (!game) return;
-      state.editingGameId = game.id;
-      state.draftImageSrc = game.src;
-      document.getElementById('gameFormTitle').textContent = `تعديل اللعبة ${game.code}`;
-      document.getElementById('saveGameBtnLabel').textContent = 'تحديث اللعبة على السحابة';
+      const g = state.photos.find(p => p.id === gameId);
+      if (!g) return;
+      state.editingGameId = g.id; state.draftImageSrc = g.src;
+      document.getElementById('gameFormTitle').textContent = `تعديل اللعبة ${g.code}`;
+      document.getElementById('saveGameBtnLabel').textContent = state.fbConnected ? 'حفظ التعديل مباشرة في Firebase' : 'حفظ التعديل';
       document.getElementById('cancelEditGameBtn').classList.remove('hidden');
-      document.getElementById('adminGameCode').value = game.code;
-      document.getElementById('adminGameTitle').value = game.title;
-      document.getElementById('adminGameCategory').value = game.category;
-      document.getElementById('adminGameTag').value = game.tag || '';
+      document.getElementById('adminGameCode').value = g.code;
+      document.getElementById('adminGameTitle').value = g.title;
+      document.getElementById('adminGameCategory').value = g.category;
+      document.getElementById('adminGameTag').value = g.tag || '';
       const prev = document.getElementById('adminImagePreview');
-      prev.src = game.src;
-      prev.classList.remove('hidden');
+      prev.src = g.src; prev.classList.remove('hidden');
       document.getElementById('adminImagePlaceholder').classList.add('hidden');
-    }
-
-    function syncSettingsInputs() {
-      document.getElementById('settingTitle').value = state.settings.title;
-      document.getElementById('settingSubtitle').value = state.settings.subtitle;
-      document.getElementById('settingWhatsApp').value = state.settings.whatsapp;
-      document.getElementById('settingLimit').value = state.settings.limit;
-      document.getElementById('settingAdminPin').value = state.settings.adminPin;
     }
 
     function renderAdminList() {
       document.getElementById('adminGamesCount').textContent = state.photos.length;
       const list = document.getElementById('adminGamesList');
+      document.getElementById('seedDemoBtn').classList.toggle('hidden', !state.fbConnected || state.photos.length > 0);
       if (state.photos.length === 0) {
-        list.innerHTML = `<div class="p-6 text-center rounded-xl bg-[#14191C] border border-dashed border-white/15 text-xs text-[#9FB3B6]">لا توجد ألعاب بعد. أضف أول لعبة من النموذج.</div>`;
+        list.innerHTML = `<div class="p-6 text-center rounded-xl bg-[#14191C] border border-dashed border-white/15 text-xs text-[#9FB3B6]">لا توجد ألعاب حالياً. أضف أول لعبة من النموذج.</div>`;
         return;
       }
-
-      list.innerHTML = state.photos.map((p, idx) => `
+      list.innerHTML = state.photos.map(p => `
         <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#14191C] border border-white/10">
           <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.code)}" class="w-14 h-11 rounded-lg object-cover shrink-0 bg-[#1E2428]" />
           <div class="min-w-0 flex-1">
@@ -1302,205 +1182,117 @@ service cloud.firestore {
             <p class="text-[11px] text-[#9FB3B6] truncate">${escapeHtml(p.category)}${p.tag ? ` • ${escapeHtml(p.tag)}` : ''}</p>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-move-up="${escapeHtml(p.id)}" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-[#1E2428] border border-white/10 text-[#9FB3B6] hover:text-white disabled:opacity-30 flex items-center justify-center transition" title="للأعلى">
-              <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
-            </button>
-            <button type="button" data-move-down="${escapeHtml(p.id)}" ${idx === state.photos.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-[#1E2428] border border-white/10 text-[#9FB3B6] hover:text-white disabled:opacity-30 flex items-center justify-center transition" title="للأسفل">
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
-            </button>
-            <button type="button" data-edit="${escapeHtml(p.id)}" class="w-7 h-7 rounded-lg bg-[#114B4F] text-[#F7C600] hover:bg-[#176368] flex items-center justify-center transition" title="تعديل">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            </button>
-            <button type="button" data-delete="${escapeHtml(p.id)}" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 flex items-center justify-center transition" title="حذف">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
+            <button type="button" data-edit="${escapeHtml(p.id)}" class="w-7 h-7 rounded-lg bg-[#114B4F] text-[#F7C600] hover:bg-[#176368] flex items-center justify-center"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-delete="${escapeHtml(p.id)}" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
 
-      list.querySelectorAll('[data-edit]').forEach(btn => {
-        btn.addEventListener('click', () => loadGameIntoForm(btn.dataset.edit));
-      });
+      list.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => loadGameIntoForm(btn.dataset.edit)));
       list.querySelectorAll('[data-delete]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const id = btn.dataset.delete;
-          if (db && state.hasCloudGames) {
+          if (state.fbConnected && fb) {
             try {
-              await db.collection('games').doc(id).delete();
-              if (state.editingGameId === id) resetGameForm();
-              showToast('تم حذف اللعبة من السحابة للجميع');
+              await fb.fsMod.deleteDoc(fb.fsMod.doc(fb.db, 'games', id));
+              showToast('تم حذف اللعبة من Firebase مباشرة');
             } catch (err) {
-              console.error(err);
-              showToast('تعذّر الحذف — راجع صلاحيات Firestore', 'alert-circle');
-              setCloudStatus('error');
+              showToast('فشل الحذف من Firebase', 'alert-circle');
             }
           } else {
             state.photos = state.photos.filter(p => p.id !== id);
             state.selectedIds = state.selectedIds.filter(sid => sid !== id);
-            if (state.editingGameId === id) resetGameForm();
-            saveSelection();
-            render();
-            renderAdminList();
+            render(); renderAdminList();
             showToast('تم حذف اللعبة');
           }
+          if (state.editingGameId === id) resetGameForm();
         });
       });
-      list.querySelectorAll('[data-move-up]').forEach(btn => {
-        btn.addEventListener('click', () => reorderGame(btn.dataset.moveUp, -1));
-      });
-      list.querySelectorAll('[data-move-down]').forEach(btn => {
-        btn.addEventListener('click', () => reorderGame(btn.dataset.moveDown, 1));
-      });
-
       if (window.lucide) lucide.createIcons();
-    }
-
-    async function reorderGame(id, dir) {
-      const i = state.photos.findIndex(p => p.id === id);
-      const j = i + dir;
-      if (i < 0 || j < 0 || j >= state.photos.length) return;
-      [state.photos[i], state.photos[j]] = [state.photos[j], state.photos[i]];
-
-      if (db && state.hasCloudGames) {
-        try {
-          const batch = db.batch();
-          state.photos.forEach((p, idx) => {
-            batch.update(db.collection('games').doc(p.id), { order: idx });
-          });
-          await batch.commit();
-        } catch (err) {
-          console.error(err);
-          showToast('تعذّر حفظ الترتيب في السحابة', 'alert-circle');
-        }
-      }
-      render();
-      renderAdminList();
     }
 
     function switchAdminTab(tab) {
-      const gamesTab = document.getElementById('adminTabGames');
-      const settingsTab = document.getElementById('adminTabSettings');
-      const gamesBtn = document.getElementById('tabGamesBtn');
-      const settingsBtn = document.getElementById('tabSettingsBtn');
-
-      if (tab === 'games') {
-        gamesTab.classList.remove('hidden');
-        settingsTab.classList.add('hidden');
-        gamesBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-[#F7C600] text-[#F7C600] transition';
-        settingsBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition';
-      } else {
-        gamesTab.classList.add('hidden');
-        settingsTab.classList.remove('hidden');
-        settingsBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-[#F7C600] text-[#F7C600] transition';
-        gamesBtn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition';
-        generateQr(document.getElementById('qrUrlInput').value.trim());
-      }
+      const tabs = { games: ['adminTabGames', 'tabGamesBtn'], firebase: ['adminTabFirebase', 'tabFirebaseBtn'], settings: ['adminTabSettings', 'tabSettingsBtn'] };
+      Object.entries(tabs).forEach(([k, [panelId, btnId]]) => {
+        document.getElementById(panelId).classList.toggle('hidden', k !== tab);
+        document.getElementById(btnId).className = k === tab
+          ? 'shrink-0 px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-[#F7C600] text-[#F7C600] transition inline-flex items-center gap-1.5'
+          : 'shrink-0 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition inline-flex items-center gap-1.5';
+      });
+      if (tab === 'settings') generateQr(document.getElementById('qrUrlInput').value.trim());
     }
 
     function openAdminModal() {
-      syncSettingsInputs();
+      document.getElementById('settingTitle').value = state.settings.title;
+      document.getElementById('settingSubtitle').value = state.settings.subtitle;
+      document.getElementById('settingWhatsApp').value = state.settings.whatsapp;
+      document.getElementById('settingLimit').value = state.settings.limit;
+      document.getElementById('settingAdminPin').value = state.settings.adminPin;
+
+      document.getElementById('fbApiKey').value = state.firebaseConfig.apiKey || '';
+      document.getElementById('fbAuthDomain').value = state.firebaseConfig.authDomain || '';
+      document.getElementById('fbProjectId').value = state.firebaseConfig.projectId || '';
+      document.getElementById('fbAppId').value = state.firebaseConfig.appId || '';
+
       const currentUrl = (window.location.href && window.location.href.startsWith('http'))
-        ? window.location.href.replace(/[?&]admin=1/, '').replace(/[?&]$/, '')
-        : state.settings.qrUrl;
+        ? window.location.href.replace(/[?&]admin=1/, '').replace(/[?&]$/, '') : state.settings.qrUrl;
       document.getElementById('qrUrlInput').value = currentUrl;
 
-      resetGameForm();
-      renderAdminList();
-      switchAdminTab('games');
-
+      resetGameForm(); renderAdminList(); switchAdminTab(state.fbConnected ? 'games' : 'firebase');
       const modal = document.getElementById('adminModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       if (window.lucide) lucide.createIcons();
     }
-
     function closeAdminModal() {
       const modal = document.getElementById('adminModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     }
 
-    async function seedDemoGamesToCloud() {
-      if (!db) return;
-      const btn = document.getElementById('seedDemoGamesBtn');
-      btn.disabled = true;
-      btn.textContent = 'جاري الرفع...';
-      try {
-        for (let i = 0; i < state.demoPhotosBackup.length; i++) {
-          const g = state.demoPhotosBackup[i];
-          const compressed = await compressImageToDataUrl(g.src, 720, 0.76);
-          await db.collection('games').add({
-            code: g.code,
-            title: g.title,
-            category: g.category,
-            tag: g.tag || '',
-            src: compressed,
-            order: i,
-            createdAt: Date.now() + i
-          });
-        }
-        await db.collection('settings').doc('main').set(state.settings, { merge: true });
-        showToast('تم رفع الألعاب التجريبية إلى Firebase بنجاح!');
-      } catch (err) {
-        console.error(err);
-        setCloudStatus('error');
-        showToast('تعذّر الرفع — راجع صلاحيات Firestore', 'alert-circle');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'رفع الألعاب التجريبية إلى السحابة';
-      }
-    }
-
-    function exportBackupHtml() {
+    function exportHtmlWithFirebase() {
       const clone = document.documentElement.cloneNode(true);
       ['lightboxModal', 'reviewModal', 'pinModal', 'adminModal'].forEach(id => {
         const el = clone.querySelector(`#${id}`);
         if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
       });
-      const toast = clone.querySelector('#toast');
-      if (toast) toast.classList.add('hidden');
-      const bar = clone.querySelector('#floatingBar');
-      if (bar) bar.classList.add('hidden');
-      const grid = clone.querySelector('#galleryGrid');
-      if (grid) grid.innerHTML = '';
-      const cats = clone.querySelector('#categoryPills');
-      if (cats) cats.innerHTML = '';
-      const adminList = clone.querySelector('#adminGamesList');
-      if (adminList) adminList.innerHTML = '';
-      const qrBox = clone.querySelector('#qrcode');
-      if (qrBox) qrBox.innerHTML = '';
+      ['toast', 'floatingBar', 'loadingBar'].forEach(id => {
+        const el = clone.querySelector(`#${id}`);
+        if (el) el.classList.add('hidden');
+      });
+      ['galleryGrid', 'categoryPills', 'adminGamesList', 'qrcode'].forEach(id => {
+        const el = clone.querySelector(`#${id}`);
+        if (el) el.innerHTML = '';
+      });
 
       const cfgEl = clone.querySelector('#store-config');
-      const payload = { settings: state.settings, photos: state.photos };
-      if (cfgEl) {
-        cfgEl.textContent = '\n' + JSON.stringify(payload, null, 2).replace(/<\/script/gi, '<\\/script') + '\n  ';
-      }
+      const payload = {
+        firebaseConfig: state.firebaseConfig,
+        settings: {
+          title: state.settings.title,
+          subtitle: state.settings.subtitle,
+          whatsapp: sanitizePhone(state.settings.whatsapp) || '9647731144648',
+          limit: Math.max(0, Number(state.settings.limit) || 0),
+          qrUrl: state.settings.qrUrl,
+          adminPin: String(state.settings.adminPin || '1234')
+        },
+        demoPhotos: state.fbConnected ? [] : state.demoPhotos
+      };
+      if (cfgEl) cfgEl.textContent = '\n' + JSON.stringify(payload, null, 2).replace(/<\/script/gi, '<\\/script') + '\n  ';
+
       const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = 'index.html';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('تم تحميل نسخة احتياطية من index.html');
+      showToast('تم تحميل index.html المربوط بـ Firebase! ارفعه مرة واحدة على GitHub');
     }
 
     function initEvents() {
       document.getElementById('searchInput').addEventListener('input', (e) => {
-        state.search = e.target.value;
-        renderGallery();
-        if (window.lucide) lucide.createIcons();
+        state.search = e.target.value; renderGallery(); if (window.lucide) lucide.createIcons();
       });
-
       document.querySelectorAll('.status-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filterStatus = btn.dataset.status;
-          render();
-        });
+        btn.addEventListener('click', () => { state.filterStatus = btn.dataset.status; render(); });
       });
-
       document.getElementById('selectAllBtn').addEventListener('click', () => {
         const visible = getFilteredPhotos();
         const lim = Number(state.settings.limit) || 0;
@@ -1508,101 +1300,59 @@ service cloud.firestore {
         for (const p of visible) {
           if (!state.selectedIds.includes(p.id)) {
             if (lim > 0 && state.selectedIds.length >= lim) break;
-            state.selectedIds.push(p.id);
-            added++;
+            state.selectedIds.push(p.id); added++;
           }
         }
-        saveSelection();
-        render();
-        showToast(added > 0 ? `تم تحديد ${added} ألعاب` : 'جميع الألعاب المعروضة محددة بالفعل');
+        saveSelection(); render();
+        showToast(added > 0 ? `تم تحديد ${added} ألعاب` : 'جميع الألعاب محددة بالفعل');
       });
-
       document.getElementById('clearSelectionBtn').addEventListener('click', () => {
-        if (state.selectedIds.length === 0) return;
-        state.selectedIds = [];
-        saveSelection();
-        render();
-        showToast('تم مسح جميع الاختيارات');
+        if (!state.selectedIds.length) return;
+        state.selectedIds = []; saveSelection(); render(); showToast('تم مسح جميع الاختيارات');
       });
-
       document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-        state.filterStatus = 'all';
-        state.filterCategory = 'all';
-        state.search = '';
-        document.getElementById('searchInput').value = '';
-        render();
+        state.filterStatus = 'all'; state.filterCategory = 'all'; state.search = '';
+        document.getElementById('searchInput').value = ''; render();
       });
 
       // Lightbox
       document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
-      document.getElementById('lightboxModal').addEventListener('click', (e) => {
-        if (e.target.id === 'lightboxModal') closeLightbox();
-      });
+      document.getElementById('lightboxModal').addEventListener('click', (e) => { if (e.target.id === 'lightboxModal') closeLightbox(); });
       document.getElementById('lbPrevBtn').addEventListener('click', () => {
-        const list = getFilteredPhotos();
-        if (!list.length) return;
-        state.lightboxIndex = (state.lightboxIndex - 1 + list.length) % list.length;
-        updateLightboxUI();
+        const list = getFilteredPhotos(); if (!list.length) return;
+        state.lightboxIndex = (state.lightboxIndex - 1 + list.length) % list.length; updateLightboxUI();
       });
       document.getElementById('lbNextBtn').addEventListener('click', () => {
-        const list = getFilteredPhotos();
-        if (!list.length) return;
-        state.lightboxIndex = (state.lightboxIndex + 1) % list.length;
-        updateLightboxUI();
+        const list = getFilteredPhotos(); if (!list.length) return;
+        state.lightboxIndex = (state.lightboxIndex + 1) % list.length; updateLightboxUI();
       });
       document.getElementById('lbSelectBtn').addEventListener('click', () => {
-        const list = getFilteredPhotos();
-        const photo = list[state.lightboxIndex];
-        if (photo) toggleSelect(photo.id);
+        const p = getFilteredPhotos()[state.lightboxIndex]; if (p) toggleSelect(p.id);
       });
 
-      document.addEventListener('keydown', (e) => {
-        if (state.lightboxIndex >= 0) {
-          if (e.key === 'Escape') closeLightbox();
-          if (e.key === 'ArrowLeft') document.getElementById('lbNextBtn').click();
-          if (e.key === 'ArrowRight') document.getElementById('lbPrevBtn').click();
-        } else if (e.key === 'Escape') {
-          closeReviewModal();
-          closePinModal();
-          closeAdminModal();
-        }
-      });
-
-      // WhatsApp Review modal
+      // Review modal
       document.getElementById('openReviewBtn').addEventListener('click', openReviewModal);
       document.getElementById('closeReviewBtn').addEventListener('click', closeReviewModal);
       document.getElementById('cancelReviewBtn').addEventListener('click', closeReviewModal);
-      document.getElementById('reviewModal').addEventListener('click', (e) => {
-        if (e.target.id === 'reviewModal') closeReviewModal();
-      });
-      ['customerNameInput', 'customerConsoleInput', 'customerNotesInput'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateReviewModal);
-      });
-      document.getElementById('copyMessageBtn').addEventListener('click', () => {
-        copyText(buildWhatsAppMessage());
-      });
+      document.getElementById('reviewModal').addEventListener('click', (e) => { if (e.target.id === 'reviewModal') closeReviewModal(); });
+      ['customerNameInput', 'customerConsoleInput', 'customerNotesInput'].forEach(id => document.getElementById(id).addEventListener('input', updateReviewModal));
+      document.getElementById('copyMessageBtn').addEventListener('click', () => copyText(buildWhatsAppMessage()));
 
-      // Admin PIN modal
+      // Admin entry & PIN
       document.getElementById('openAdminEntryBtn').addEventListener('click', openPinModal);
       document.getElementById('pinCancelBtn').addEventListener('click', closePinModal);
       document.getElementById('pinSubmitBtn').addEventListener('click', verifyPin);
-      document.getElementById('pinInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') verifyPin();
-      });
-      document.getElementById('pinModal').addEventListener('click', (e) => {
-        if (e.target.id === 'pinModal') closePinModal();
-      });
+      document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPin(); });
+      document.getElementById('pinModal').addEventListener('click', (e) => { if (e.target.id === 'pinModal') closePinModal(); });
 
-      // Admin Modal Tabs & Close
+      // Admin tabs
       document.getElementById('closeAdminBtn').addEventListener('click', closeAdminModal);
-      document.getElementById('adminModal').addEventListener('click', (e) => {
-        if (e.target.id === 'adminModal') closeAdminModal();
-      });
+      document.getElementById('adminModal').addEventListener('click', (e) => { if (e.target.id === 'adminModal') closeAdminModal(); });
       document.getElementById('tabGamesBtn').addEventListener('click', () => switchAdminTab('games'));
+      document.getElementById('tabFirebaseBtn').addEventListener('click', () => switchAdminTab('firebase'));
       document.getElementById('tabSettingsBtn').addEventListener('click', () => switchAdminTab('settings'));
-      document.getElementById('seedDemoGamesBtn').addEventListener('click', seedDemoGamesToCloud);
 
-      // Admin Image Upload + Auto Compression
+      // Image upload + auto compression
       const fileInput = document.getElementById('adminGameFileInput');
       document.getElementById('adminImageDropzone').addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', async (e) => {
@@ -1612,160 +1362,160 @@ service cloud.firestore {
           const dataUrl = await compressImageFile(file);
           state.draftImageSrc = dataUrl;
           const prev = document.getElementById('adminImagePreview');
-          prev.src = dataUrl;
-          prev.classList.remove('hidden');
+          prev.src = dataUrl; prev.classList.remove('hidden');
           document.getElementById('adminImagePlaceholder').classList.add('hidden');
-          const kb = Math.round((dataUrl.length * 0.75) / 1024);
-          const info = document.getElementById('compressedSizeInfo');
-          info.textContent = `حجم الصورة بعد الضغط: ${kb} KB (مناسب للرفع السريع)`;
-          info.classList.remove('hidden');
           if (!document.getElementById('adminGameTitle').value.trim()) {
             document.getElementById('adminGameTitle').value = file.name.replace(/\.[^.]+$/, '').slice(0, 40);
           }
+          showToast('تم ضغط الصورة وتجهيزها');
         } catch (err) {
-          showToast('تعذر قراءة الصورة، جرّب صورة أخرى', 'alert-circle');
+          showToast('تعذر قراءة الصورة', 'alert-circle');
         }
         e.target.value = '';
       });
 
       document.getElementById('cancelEditGameBtn').addEventListener('click', resetGameForm);
 
-      // Save / Publish Game directly to Firebase Firestore
       document.getElementById('saveGameBtn').addEventListener('click', async () => {
         const code = document.getElementById('adminGameCode').value.trim() || getNextGameCode();
         const title = document.getElementById('adminGameTitle').value.trim();
         const category = document.getElementById('adminGameCategory').value.trim() || 'ألعاب بلايستيشن';
         const tag = document.getElementById('adminGameTag').value.trim();
-
-        if (!title) {
-          showToast('اكتب اسم اللعبة أولاً', 'alert-circle');
-          return;
-        }
-        if (!state.draftImageSrc) {
-          showToast('اختر صورة للعبة أولاً', 'alert-circle');
-          return;
-        }
+        if (!title) { showToast('اكتب اسم اللعبة أولاً', 'alert-circle'); return; }
+        if (!state.draftImageSrc) { showToast('اختر صورة للعبة أولاً', 'alert-circle'); return; }
 
         const btn = document.getElementById('saveGameBtn');
         btn.disabled = true;
-
         try {
-          if (db) {
-            if (state.editingGameId && state.hasCloudGames) {
-              await db.collection('games').doc(state.editingGameId).update({
-                code, title, category, tag, src: state.draftImageSrc, updatedAt: Date.now()
-              });
-              showToast('تم تحديث اللعبة مباشرة للجميع!');
+          if (state.fbConnected && fb) {
+            if (state.editingGameId) {
+              await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'games', state.editingGameId), { code, title, category, tag, src: state.draftImageSrc });
+              showToast('تم تحديث اللعبة مباشرة على Firebase');
             } else {
-              // Shift existing orders down by 1 so new game appears first
-              if (state.hasCloudGames && state.photos.length > 0) {
-                const batch = db.batch();
-                state.photos.forEach((p, idx) => {
-                  batch.update(db.collection('games').doc(p.id), { order: idx + 1 });
-                });
-                const newRef = db.collection('games').doc();
-                batch.set(newRef, {
-                  code, title, category, tag, src: state.draftImageSrc, order: 0, createdAt: Date.now()
-                });
-                await batch.commit();
-              } else {
-                await db.collection('games').add({
-                  code, title, category, tag, src: state.draftImageSrc, order: 0, createdAt: Date.now()
-                });
-              }
-              showToast('تم نشر اللعبة على السحابة وستظهر لكل الزبائن فوراً!');
+              await fb.fsMod.addDoc(fb.fsMod.collection(fb.db, 'games'), { code, title, category, tag, src: state.draftImageSrc, createdAt: Date.now() });
+              showToast('تم نشر اللعبة وظهرت للزبائن فوراً!');
             }
           } else {
-            // Local fallback only if offline
-            state.photos.unshift({
-              id: `local_${Date.now()}`, code, title, category, tag, src: state.draftImageSrc
-            });
-            render();
-            renderAdminList();
-            showToast('حُفظت محلياً فقط (تأكد من الاتصال بالإنترنت)', 'alert-circle');
+            if (state.editingGameId) {
+              const target = state.photos.find(p => p.id === state.editingGameId);
+              if (target) Object.assign(target, { code, title, category, tag, src: state.draftImageSrc });
+            } else {
+              state.photos.unshift({ id: `g_${Date.now()}`, code, title, category, tag, src: state.draftImageSrc });
+            }
+            render(); renderAdminList();
+            showToast('تمت الإضافة (اربط Firebase للنشر المباشر)');
           }
           resetGameForm();
         } catch (err) {
-          console.error('Save game error:', err);
-          setCloudStatus('error');
-          showToast('فشل الحفظ على السحابة — راجع صلاحيات Firestore', 'alert-circle');
+          console.error(err);
+          showToast('تعذّر الحفظ في Firebase — تحقق من Rules أو حجم الصورة', 'alert-circle');
         } finally {
           btn.disabled = false;
         }
       });
 
-      // Save Settings directly to Firebase Firestore
-      document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
-        const newSettings = {
-          title: document.getElementById('settingTitle').value.trim() || 'STORE GAME | ستور كيم',
-          subtitle: document.getElementById('settingSubtitle').value.trim(),
-          whatsapp: sanitizePhone(document.getElementById('settingWhatsApp').value) || '9647731144648',
-          limit: Math.max(0, parseInt(document.getElementById('settingLimit').value, 10) || 0),
-          adminPin: document.getElementById('settingAdminPin').value.trim() || '1234',
-          qrUrl: document.getElementById('qrUrlInput').value.trim() || state.settings.qrUrl
-        };
-        state.settings = newSettings;
-        renderHeaderAndStats();
-        generateQr(newSettings.qrUrl);
+      // Seed demo games to Firestore
+      document.getElementById('seedDemoBtn').addEventListener('click', async () => {
+        if (!state.fbConnected || !fb) return;
+        try {
+          for (const g of state.demoPhotos) {
+            await fb.fsMod.addDoc(fb.fsMod.collection(fb.db, 'games'), {
+              code: g.code, title: g.title, category: g.category, tag: g.tag || '', src: g.src, createdAt: Date.now()
+            });
+          }
+          showToast('تم رفع الألعاب التجريبية إلى Firebase');
+        } catch (err) {
+          showToast('تعذّر رفع الألعاب التجريبية', 'alert-circle');
+        }
+      });
 
-        if (db) {
+      // Firebase snippet parser
+      document.getElementById('parseFbSnippetBtn').addEventListener('click', () => {
+        const text = document.getElementById('fbSnippetInput').value;
+        const pick = (key) => {
+          const m = text.match(new RegExp(`${key}\\s*[:=]\\s*["']([^"']+)["']`));
+          return m ? m[1].trim() : '';
+        };
+        const apiKey = pick('apiKey'), authDomain = pick('authDomain'), projectId = pick('projectId'), appId = pick('appId');
+        if (!apiKey || !projectId) { showToast('لم يتم العثور على apiKey أو projectId داخل النص', 'alert-circle'); return; }
+        document.getElementById('fbApiKey').value = apiKey;
+        document.getElementById('fbAuthDomain').value = authDomain;
+        document.getElementById('fbProjectId').value = projectId;
+        document.getElementById('fbAppId').value = appId;
+        showToast('تم استخراج الحقول تلقائياً! اضغط حفظ والاتصال');
+      });
+
+      document.getElementById('copyRulesBtn').addEventListener('click', () => {
+        copyText(document.getElementById('firestoreRulesCode').textContent);
+      });
+
+      document.getElementById('saveAndConnectFbBtn').addEventListener('click', async () => {
+        const cfg = {
+          apiKey: document.getElementById('fbApiKey').value.trim(),
+          authDomain: document.getElementById('fbAuthDomain').value.trim(),
+          projectId: document.getElementById('fbProjectId').value.trim(),
+          appId: document.getElementById('fbAppId').value.trim()
+        };
+        if (!isValidFbConfig(cfg)) { showToast('أدخل apiKey و projectId و appId أولاً', 'alert-circle'); return; }
+        state.firebaseConfig = cfg;
+        try { localStorage.setItem(FB_OVERRIDE_KEY, JSON.stringify(cfg)); } catch (e) {}
+        await connectFirebase(cfg, true);
+      });
+
+      // Settings save
+      document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+        state.settings.title = document.getElementById('settingTitle').value.trim() || 'STORE GAME | ستور كيم';
+        state.settings.subtitle = document.getElementById('settingSubtitle').value.trim();
+        state.settings.whatsapp = sanitizePhone(document.getElementById('settingWhatsApp').value) || '9647731144648';
+        state.settings.limit = Math.max(0, parseInt(document.getElementById('settingLimit').value, 10) || 0);
+        state.settings.adminPin = document.getElementById('settingAdminPin').value.trim() || '1234';
+        state.settings.qrUrl = document.getElementById('qrUrlInput').value.trim() || state.settings.qrUrl;
+
+        if (state.fbConnected && fb) {
           try {
-            await db.collection('settings').doc('main').set(newSettings, { merge: true });
-            showToast('تم حفظ الإعدادات على السحابة بنجاح!');
+            await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'config', 'store'), state.settings, { merge: true });
+            showToast('تم حفظ الإعدادات مباشرة في Firebase!');
           } catch (err) {
-            console.error(err);
-            setCloudStatus('error');
-            showToast('تعذّر حفظ الإعدادات — راجع صلاحيات Firestore', 'alert-circle');
+            showToast('فشل حفظ الإعدادات في Firebase', 'alert-circle');
           }
         } else {
-          showToast('حُفظت محلياً (غير متصل بالسحابة)', 'alert-circle');
+          showToast('تم الحفظ محلياً (اربط Firebase للمزامنة المباشرة)');
         }
+        render(); generateQr(state.settings.qrUrl);
       });
 
       document.getElementById('qrUrlInput').addEventListener('input', (e) => {
-        state.settings.qrUrl = e.target.value.trim();
-        generateQr(state.settings.qrUrl);
+        state.settings.qrUrl = e.target.value.trim(); generateQr(state.settings.qrUrl);
       });
-
-      document.getElementById('copyUrlBtn').addEventListener('click', () => {
-        copyText(document.getElementById('qrUrlInput').value.trim());
-      });
-
+      document.getElementById('copyUrlBtn').addEventListener('click', () => copyText(document.getElementById('qrUrlInput').value.trim()));
       document.getElementById('downloadQrBtn').addEventListener('click', () => {
         const box = document.getElementById('qrcode');
-        const canvas = box.querySelector('canvas');
-        const img = box.querySelector('img');
-        let dataUrl = '';
-        if (canvas) dataUrl = canvas.toDataURL('image/png');
-        else if (img && img.src) dataUrl = img.src;
-        if (!dataUrl) {
-          showToast('لا يوجد رمز QR جاهز للتحميل', 'alert-circle');
-          return;
-        }
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = 'store-game-qr-code.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const c = box.querySelector('canvas'), i = box.querySelector('img');
+        const dataUrl = c ? c.toDataURL('image/png') : (i && i.src ? i.src : '');
+        if (!dataUrl) { showToast('لا يوجد رمز QR جاهز', 'alert-circle'); return; }
+        const a = document.createElement('a'); a.href = dataUrl; a.download = 'store-game-qr-code.png';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         showToast('تم تحميل صورة رمز QR');
       });
 
-      document.getElementById('exportHtmlBtn').addEventListener('click', exportBackupHtml);
+      document.getElementById('exportHtmlBtn').addEventListener('click', exportHtmlWithFirebase);
+
+      document.addEventListener('keydown', (e) => {
+        if (state.lightboxIndex >= 0) {
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') document.getElementById('lbNextBtn').click();
+          if (e.key === 'ArrowRight') document.getElementById('lbPrevBtn').click();
+        } else if (e.key === 'Escape') {
+          closeReviewModal(); closePinModal(); closeAdminModal();
+        }
+      });
     }
 
     loadSelection();
     initEvents();
     render();
-    initFirebase();
-
-    try {
-      if (new URLSearchParams(window.location.search).get('admin') === '1') {
-        openPinModal();
-      }
-    } catch (e) {
-      // ignore
-    }
+    if (isValidFbConfig(state.firebaseConfig)) connectFirebase(state.firebaseConfig, false);
+    try { if (new URLSearchParams(window.location.search).get('admin') === '1') openPinModal(); } catch (e) {}
   </script>
 </body>
 </html>
