@@ -970,7 +970,7 @@ service cloud.firestore {
         `مرحباً، هذه قائمة الألعاب المختارة من "${state.settings.title}":`,
         `عدد الألعاب: ${selectedPhotos.length}`,
         '',
-        ...selectedPhotos.map((p, i) => `${i + 1}. ${p.code} — ${p.title}`),
+        ...selectedPhotos.map((p, i) => `${i + 1}. ${p.title}`),
       ];
       if (name) lines.push('', `الاسم: ${name}`);
       if (consoleInfo) lines.push(`الجهاز / السوفتوير: ${consoleInfo}`);
