@@ -457,6 +457,24 @@
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
               <span id="saveGameBtnLabel">إضافة اللعبة الآن</span>
             </button>
+
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              <input id="bulkGameFilesInput" type="file" accept="image/*" multiple class="hidden" />
+              <button id="bulkUploadBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#114B4F] hover:bg-[#176368] border border-[#F7C600]/45 text-white font-bold text-xs transition inline-flex items-center justify-center gap-2 disabled:opacity-50">
+                <i data-lucide="images" class="w-4 h-4 text-[#F7C600]"></i>
+                <span>رفع عدة صور دفعة واحدة</span>
+              </button>
+              <div id="bulkUploadProgress" class="hidden space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-bold text-[#F7C600]">
+                  <span id="bulkProgressText">جاري الرفع...</span>
+                  <span id="bulkProgressPct" class="font-tech">0%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div id="bulkProgressBar" class="h-full bg-[#F7C600] transition-all duration-200" style="width: 0%"></div>
+                </div>
+              </div>
+              <p class="text-[10px] text-[#9FB3B6] leading-relaxed">يأخذ التصنيف والشارة المكتوبة أعلاه لكل الصور المرفوعة مع ترقيم تلقائي.</p>
+            </div>
           </div>
 
           <div class="lg:col-span-3 space-y-2.5">
@@ -1373,6 +1391,70 @@ service cloud.firestore {
       });
 
       document.getElementById('cancelEditGameBtn').addEventListener('click', resetGameForm);
+
+      const bulkInput = document.getElementById('bulkGameFilesInput');
+      const bulkBtn = document.getElementById('bulkUploadBtn');
+      bulkBtn.addEventListener('click', () => bulkInput.click());
+      bulkInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+        e.target.value = '';
+        if (!files.length) return;
+
+        const category = document.getElementById('adminGameCategory').value.trim() || 'ألعاب بلايستيشن';
+        const tag = document.getElementById('adminGameTag').value.trim();
+        const progWrap = document.getElementById('bulkUploadProgress');
+        const progText = document.getElementById('bulkProgressText');
+        const progPct = document.getElementById('bulkProgressPct');
+        const progBar = document.getElementById('bulkProgressBar');
+
+        bulkBtn.disabled = true;
+        progWrap.classList.remove('hidden');
+
+        // Calculate starting sequential number
+        let maxNum = state.photos.length;
+        state.photos.forEach(p => {
+          const m = String(p.code || '').match(/(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        });
+
+        let successCount = 0;
+        let failCount = 0;
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const pct = Math.round(((i) / files.length) * 100);
+          progText.textContent = `جاري رفع ${i + 1} من ${files.length}...`;
+          progPct.textContent = `${pct}%`;
+          progBar.style.width = `${pct}%`;
+
+          try {
+            const dataUrl = await compressImageFile(file);
+            maxNum++;
+            const code = `PS-${String(maxNum).padStart(3, '0')}`;
+            const title = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 48) || `لعبة ${maxNum}`;
+
+            if (state.fbConnected && fb) {
+              await fb.fsMod.addDoc(fb.fsMod.collection(fb.db, 'games'), {
+                code, title, category, tag, src: dataUrl, createdAt: Date.now() + i
+              });
+            } else {
+              state.photos.unshift({ id: `g_${Date.now()}_${i}`, code, title, category, tag, src: dataUrl });
+            }
+            successCount++;
+          } catch (err) {
+            console.error('Bulk upload error:', err);
+            failCount++;
+          }
+        }
+
+        progBar.style.width = '100%';
+        progPct.textContent = '100%';
+        progText.textContent = failCount ? `اكتمل (${successCount} نجحت، ${failCount} فشلت)` : `تم رفع ${successCount} صور بنجاح`;
+        if (!state.fbConnected) { render(); renderAdminList(); }
+        resetGameForm();
+        bulkBtn.disabled = false;
+        showToast(failCount ? `تم رفع ${successCount} صور (${failCount} فشلت)` : `تم رفع ${successCount} صور بنجاح!`);
+        setTimeout(() => progWrap.classList.add('hidden'), 3500);
+      });
 
       document.getElementById('saveGameBtn').addEventListener('click', async () => {
         const code = document.getElementById('adminGameCode').value.trim() || getNextGameCode();
