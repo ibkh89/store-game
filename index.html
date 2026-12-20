@@ -93,7 +93,9 @@
     "whatsapp": "9647731144648",
     "limit": 0,
     "qrUrl": "https://ibkh89.github.io/store-game/",
-    "adminPin": "1234"
+    "adminPin": "1234",
+    "socialUrl": "",
+    "socialLabel": "حساباتنا"
   },
   "demoPhotos": []
 }
@@ -123,10 +125,17 @@
         </div>
       </div>
 
-      <a id="headerWhatsAppLink" href="https://wa.me/9647731144648" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#25D366] hover:bg-[#1DA851] text-white active:scale-95 transition shadow-md">
-        <i data-lucide="message-circle" class="w-4 h-4"></i>
-        <span>واتساب المتجر</span>
-      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="headerSocialLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1E2428] border border-[#F7C600]/45 text-[#F7C600] hover:bg-[#283036] active:scale-95 transition shadow-md" title="صفحات التواصل الاجتماعي">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span id="headerSocialLabel" class="hidden sm:inline">حساباتنا</span>
+        </a>
+        <a id="headerWhatsAppLink" href="https://wa.me/9647731144648" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#25D366] hover:bg-[#1DA851] text-white active:scale-95 transition shadow-md">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">واتساب المتجر</span>
+          <span class="sm:hidden">واتساب</span>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -549,6 +558,16 @@ service cloud.firestore {
                 <input id="settingLimit" type="number" min="0" max="500" class="font-tech w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm focus:outline-none focus:border-[#F7C600]" />
               </div>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="settingSocialUrl" class="block text-xs font-bold text-[#D1E3E5] mb-1">رابط صفحات التواصل (مختصر)</label>
+                <input id="settingSocialUrl" type="url" dir="ltr" placeholder="https://linktr.ee/storegame" class="font-tech w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm focus:outline-none focus:border-[#F7C600]" />
+              </div>
+              <div>
+                <label for="settingSocialLabel" class="block text-xs font-bold text-[#D1E3E5] mb-1">اسم الزر</label>
+                <input id="settingSocialLabel" type="text" placeholder="حساباتنا" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm focus:outline-none focus:border-[#F7C600]" />
+              </div>
+            </div>
             <div>
               <label for="settingAdminPin" class="block text-xs font-bold text-[#D1E3E5] mb-1">رمز دخول لوحة الإدارة (PIN)</label>
               <input id="settingAdminPin" type="text" inputmode="numeric" maxlength="10" class="font-tech w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm focus:outline-none focus:border-[#F7C600]" />
@@ -638,6 +657,8 @@ service cloud.firestore {
         whatsapp: sanitizePhone(INITIAL_CONFIG.settings?.whatsapp || '9647731144648'),
         limit: Number(INITIAL_CONFIG.settings?.limit) || 0,
         qrUrl: INITIAL_CONFIG.settings?.qrUrl || 'https://example.com/store-game',
+        socialUrl: INITIAL_CONFIG.settings?.socialUrl || '',
+        socialLabel: INITIAL_CONFIG.settings?.socialLabel || 'حساباتنا',
         adminPin: String(INITIAL_CONFIG.settings?.adminPin || '1234')
       },
       photos: Array.isArray(INITIAL_CONFIG.demoPhotos) ? INITIAL_CONFIG.demoPhotos.slice() : [],
@@ -687,6 +708,8 @@ service cloud.firestore {
               whatsapp: sanitizePhone(d.whatsapp || state.settings.whatsapp || '9647731144648'),
               limit: Number(d.limit) || 0,
               qrUrl: d.qrUrl || state.settings.qrUrl,
+              socialUrl: d.socialUrl !== undefined ? d.socialUrl : state.settings.socialUrl,
+              socialLabel: d.socialLabel || state.settings.socialLabel || 'حساباتنا',
               adminPin: String(d.adminPin || state.settings.adminPin || '1234')
             };
             renderHeaderAndStats();
@@ -847,6 +870,13 @@ service cloud.firestore {
       document.getElementById('footerBrand').textContent = state.settings.title;
       const phone = sanitizePhone(state.settings.whatsapp);
       document.getElementById('headerWhatsAppLink').href = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
+      const socialEl = document.getElementById('headerSocialLink');
+      const socialLabelEl = document.getElementById('headerSocialLabel');
+      const rawSocial = (state.settings.socialUrl || '').trim();
+      const safeSocial = rawSocial ? (/^https?:\/\//i.test(rawSocial) ? rawSocial : `https://${rawSocial}`) : '';
+      socialLabelEl.textContent = state.settings.socialLabel || 'حساباتنا';
+      socialEl.href = safeSocial || '#';
+      socialEl.dataset.configured = safeSocial ? '1' : '0';
       document.getElementById('statTotal').textContent = state.photos.length;
       document.getElementById('statSelected').textContent = state.selectedIds.length;
       document.getElementById('pillSelectedCount').textContent = state.selectedIds.length;
@@ -1184,6 +1214,8 @@ service cloud.firestore {
       document.getElementById('settingSubtitle').value = state.settings.subtitle;
       document.getElementById('settingWhatsApp').value = state.settings.whatsapp;
       document.getElementById('settingLimit').value = state.settings.limit;
+      document.getElementById('settingSocialUrl').value = state.settings.socialUrl || '';
+      document.getElementById('settingSocialLabel').value = state.settings.socialLabel || 'حساباتنا';
       document.getElementById('settingAdminPin').value = state.settings.adminPin;
 
       document.getElementById('fbApiKey').value = state.firebaseConfig.apiKey || '';
@@ -1229,6 +1261,8 @@ service cloud.firestore {
           whatsapp: sanitizePhone(state.settings.whatsapp) || '9647731144648',
           limit: Math.max(0, Number(state.settings.limit) || 0),
           qrUrl: state.settings.qrUrl,
+          socialUrl: (state.settings.socialUrl || '').trim(),
+          socialLabel: state.settings.socialLabel || 'حساباتنا',
           adminPin: String(state.settings.adminPin || '1234')
         },
         demoPhotos: state.fbConnected ? [] : state.demoPhotos
@@ -1295,6 +1329,12 @@ service cloud.firestore {
       document.getElementById('reviewModal').addEventListener('click', (e) => { if (e.target.id === 'reviewModal') closeReviewModal(); });
       ['customerNameInput', 'customerConsoleInput', 'customerNotesInput'].forEach(id => document.getElementById(id).addEventListener('input', updateReviewModal));
       document.getElementById('copyMessageBtn').addEventListener('click', () => copyText(buildWhatsAppMessage()));
+      document.getElementById('headerSocialLink').addEventListener('click', (e) => {
+        if (e.currentTarget.dataset.configured !== '1') {
+          e.preventDefault();
+          showToast('أضف رابط حسابات التواصل من لوحة الإدارة أولاً', 'info');
+        }
+      });
 
       // Admin entry & PIN
       document.getElementById('openAdminEntryBtn').addEventListener('click', openPinModal);
@@ -1426,6 +1466,8 @@ service cloud.firestore {
         state.settings.subtitle = document.getElementById('settingSubtitle').value.trim();
         state.settings.whatsapp = sanitizePhone(document.getElementById('settingWhatsApp').value) || '9647731144648';
         state.settings.limit = Math.max(0, parseInt(document.getElementById('settingLimit').value, 10) || 0);
+        state.settings.socialUrl = document.getElementById('settingSocialUrl').value.trim();
+        state.settings.socialLabel = document.getElementById('settingSocialLabel').value.trim() || 'حساباتنا';
         state.settings.adminPin = document.getElementById('settingAdminPin').value.trim() || '1234';
         state.settings.qrUrl = document.getElementById('qrUrlInput').value.trim() || state.settings.qrUrl;
 
