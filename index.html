@@ -177,10 +177,19 @@
 
     <!-- Controls -->
     <section class="surface-card rounded-2xl p-3.5 sm:p-4 mb-5 shadow-lg space-y-3">
-      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div class="relative flex-1 max-w-md">
-          <i data-lucide="search" class="w-4 h-4 text-[#F7C600]/80 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="search" placeholder="ابحث برقم اللعبة (PS-001) أو الاسم..." class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-[#14191C] border border-white/10 text-sm text-white placeholder:text-[#7E9295] focus:outline-none focus:ring-2 focus:ring-[#F7C600]/40 focus:border-[#F7C600] transition" />
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="flex flex-col sm:flex-row gap-2.5 flex-1 items-stretch sm:items-center">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-[#F7C600]/80 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="search" placeholder="ابحث برقم اللعبة (PS-001) أو الاسم..." class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-[#14191C] border border-white/10 text-sm text-white placeholder:text-[#7E9295] focus:outline-none focus:ring-2 focus:ring-[#F7C600]/40 focus:border-[#F7C600] transition" />
+          </div>
+
+          <!-- Platform Selector (PS4 / PS5) -->
+          <div id="platformSelector" class="inline-flex items-center p-1 rounded-xl bg-[#14191C] border border-white/10 shrink-0 self-start sm:self-auto" role="group" aria-label="اختر نوع الجهاز">
+            <button type="button" data-platform="all" class="platform-pill font-tech px-3 py-1.5 rounded-lg text-xs font-bold transition">الكل</button>
+            <button type="button" data-platform="PS4" class="platform-pill font-tech px-3.5 py-1.5 rounded-lg text-xs font-bold transition">PS4</button>
+            <button type="button" data-platform="PS5" class="platform-pill font-tech px-3.5 py-1.5 rounded-lg text-xs font-bold transition">PS5</button>
+          </div>
         </div>
 
         <div class="flex items-center gap-2">
@@ -211,7 +220,10 @@
     </div>
 
     <!-- Gallery Grid -->
-    <section id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5"></section>
+    <section id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></section>
+
+    <!-- Pagination Controls (20 games per page) -->
+    <nav id="paginationBar" class="hidden mt-6 flex flex-wrap items-center justify-center gap-2" aria-label="التنقل بين الصفحات"></nav>
 
     <!-- Empty State -->
     <div id="emptyState" class="hidden text-center py-16 px-4 surface-card rounded-2xl border-dashed border-white/20 mt-4">
@@ -232,10 +244,7 @@
         <span id="footerBrand">STORE GAME | ستور كيم</span>
         <span id="footerDbStatus" class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-[#9FB3B6]">وضع المعاينة التجريبي</span>
       </div>
-      <button id="openAdminEntryBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#7E9295] hover:text-[#F7C600] hover:bg-white/5 transition" title="دخول صاحب المتجر">
-        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-        <span>لوحة الإدارة</span>
-      </button>
+      <button id="openAdminEntryBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
     </div>
   </footer>
 
@@ -311,22 +320,6 @@
           <div id="reviewSelectedList" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="customerNameInput" class="block text-xs font-bold text-[#D1E3E5] mb-1">اسم الزبون</label>
-            <input id="customerNameInput" type="text" placeholder="مثال: علي حسين" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:border-[#F7C600]" />
-          </div>
-          <div>
-            <label for="customerConsoleInput" class="block text-xs font-bold text-[#D1E3E5] mb-1">نوع الجهاز / السوفتوير</label>
-            <input id="customerConsoleInput" type="text" placeholder="مثال: PS4 9.00 / PS4 11.00 / PS5" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:border-[#F7C600]" />
-          </div>
-        </div>
-
-        <div>
-          <label for="customerNotesInput" class="block text-xs font-bold text-[#D1E3E5] mb-1">ملاحظات إضافية (اختياري)</label>
-          <textarea id="customerNotesInput" rows="2" placeholder="مثلاً: تركيب تعريب إذا متوفر، أو نقل على هارد خارجي..." class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#14191C] text-white text-sm placeholder:text-[#6E8285] focus:outline-none focus:border-[#F7C600] resize-none"></textarea>
-        </div>
-
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-bold text-[#9FB3B6]">معاينة رسالة واتساب</label>
@@ -391,6 +384,9 @@
         <button id="tabGamesBtn" type="button" class="shrink-0 px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-[#F7C600] text-[#F7C600] transition">
           إدارة الألعاب (<span id="adminGamesCount" class="font-tech">0</span>)
         </button>
+        <button id="tabCategoriesBtn" type="button" class="shrink-0 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition inline-flex items-center gap-1.5">
+          إدارة التصنيفات (<span id="adminCatsCount" class="font-tech">0</span>)
+        </button>
         <button id="tabFirebaseBtn" type="button" class="shrink-0 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition inline-flex items-center gap-1.5">
           <span id="fbTabDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           ربط Firebase
@@ -439,6 +435,15 @@
             </div>
 
             <div>
+              <label for="adminGamePlatform" class="block text-[11px] font-bold text-[#D1E3E5] mb-1">الجهاز (المنصة)</label>
+              <select id="adminGamePlatform" class="font-tech w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-white text-xs focus:outline-none focus:border-[#F7C600]">
+                <option value="ALL">PS4 & PS5 (الإثنين)</option>
+                <option value="PS4">PS4 فقط</option>
+                <option value="PS5">PS5 فقط</option>
+              </select>
+            </div>
+
+            <div>
               <label for="adminGameCategory" class="block text-[11px] font-bold text-[#D1E3E5] mb-1">التصنيف</label>
               <input id="adminGameCategory" list="categorySuggestions" type="text" placeholder="مثال: كرة قدم ورياضة" class="w-full px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-white text-xs focus:outline-none focus:border-[#F7C600]" />
               <datalist id="categorySuggestions">
@@ -484,6 +489,14 @@
             </div>
             <div id="adminGamesList" class="space-y-2 max-h-[52vh] overflow-y-auto pl-1"></div>
           </div>
+        </div>
+
+        <!-- TAB: Categories Manager (Bulk rename / delete across all games) -->
+        <div id="adminTabCategories" class="hidden space-y-4">
+          <div class="p-3.5 rounded-2xl bg-[#114B4F]/40 border border-[#F7C600]/25 text-xs text-[#D1E3E5] leading-relaxed">
+            من هنا تقدر تغيّر اسم أي تصنيف أو تدمجه بتصنيف جديد عبر <strong class="text-[#F7C600]">كل الألعاب دفعة واحدة</strong>. أول ما ينقل كل الألعاب من التصنيف القديم، يختفي القديم تلقائياً من شريط الفلاتر عند الزبائن.
+          </div>
+          <div id="adminCategoriesList" class="space-y-2.5 max-h-[55vh] overflow-y-auto pl-1"></div>
         </div>
 
         <!-- TAB 2: Firebase Setup -->
@@ -684,6 +697,9 @@ service cloud.firestore {
       selectedIds: [],
       filterStatus: 'all',
       filterCategory: 'all',
+      filterPlatform: 'all',
+      currentPage: 1,
+      pageSize: 20,
       search: '',
       lightboxIndex: -1,
       adminUnlocked: false,
@@ -747,6 +763,7 @@ service cloud.firestore {
               title: d.title || '',
               category: d.category || 'ألعاب بلايستيشن',
               tag: d.tag || '',
+              platform: d.platform || 'ALL',
               src: d.src || '',
               createdAt: d.createdAt || 0
             });
@@ -842,6 +859,10 @@ service cloud.firestore {
         if (state.filterStatus === 'selected' && !isSel) return false;
         if (state.filterStatus === 'unselected' && isSel) return false;
         if (state.filterCategory !== 'all' && photo.category !== state.filterCategory) return false;
+        if (state.filterPlatform !== 'all') {
+          const pf = String(photo.platform || 'ALL').toUpperCase();
+          if (pf !== 'ALL' && pf !== state.filterPlatform) return false;
+        }
         if (q) {
           const hay = `${photo.code} ${photo.title} ${photo.category} ${photo.tag || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -877,7 +898,7 @@ service cloud.firestore {
         }">${escapeHtml(cat === 'all' ? 'كل التصنيفات' : cat)}</button>`;
       }).join('');
       container.querySelectorAll('.cat-pill').forEach(btn => {
-        btn.addEventListener('click', () => { state.filterCategory = btn.dataset.cat; render(); });
+        btn.addEventListener('click', () => { state.filterCategory = btn.dataset.cat; state.currentPage = 1; render(); });
       });
     }
 
@@ -907,6 +928,12 @@ service cloud.firestore {
           active ? 'bg-[#F7C600] text-[#1E2428] shadow-sm' : 'bg-[#14191C] text-[#CBD5E1] border border-white/10 hover:border-white/25'
         }`;
       });
+      document.querySelectorAll('.platform-pill').forEach(btn => {
+        const active = btn.dataset.platform === state.filterPlatform;
+        btn.className = `platform-pill font-tech px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          active ? 'bg-[#F7C600] text-[#1E2428] shadow-sm' : 'text-[#CBD5E1] hover:text-white hover:bg-white/5'
+        }`;
+      });
     }
 
     function renderFloatingBar() {
@@ -925,14 +952,60 @@ service cloud.firestore {
         .map(p => `<img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.code)}" class="w-9 h-9 rounded-full object-cover border-2 border-[#F7C600] bg-[#1E2428]" />`).join('');
     }
 
+    function renderPagination(totalItems) {
+      const nav = document.getElementById('paginationBar');
+      const totalPages = Math.ceil(totalItems / state.pageSize);
+      if (totalPages <= 1) {
+        nav.innerHTML = '';
+        nav.classList.add('hidden');
+        return;
+      }
+      if (state.currentPage > totalPages) state.currentPage = totalPages;
+      if (state.currentPage < 1) state.currentPage = 1;
+      nav.classList.remove('hidden');
+
+      const btns = [];
+      btns.push(`<button type="button" data-page="${state.currentPage - 1}" ${state.currentPage === 1 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1E2428] border border-white/10 text-white hover:border-[#F7C600]/60 disabled:opacity-35 transition">السابق</button>`);
+      for (let i = 1; i <= totalPages; i++) {
+        const active = i === state.currentPage;
+        btns.push(`<button type="button" data-page="${i}" class="font-tech w-9 h-9 rounded-xl text-xs font-bold transition ${
+          active ? 'bg-[#F7C600] text-[#1E2428] shadow-md' : 'bg-[#1E2428] border border-white/10 text-[#CBD5E1] hover:border-[#F7C600]/50'
+        }">${i}</button>`);
+      }
+      btns.push(`<button type="button" data-page="${state.currentPage + 1}" ${state.currentPage === totalPages ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1E2428] border border-white/10 text-white hover:border-[#F7C600]/60 disabled:opacity-35 transition">التالي</button>`);
+      nav.innerHTML = btns.join('');
+      nav.querySelectorAll('[data-page]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = parseInt(btn.dataset.page, 10);
+          if (!Number.isNaN(p) && p >= 1 && p <= totalPages && p !== state.currentPage) {
+            state.currentPage = p;
+            renderGallery();
+            if (window.lucide) lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
     function renderGallery() {
       const grid = document.getElementById('galleryGrid');
       const empty = document.getElementById('emptyState');
       const filtered = getFilteredPhotos();
-      if (filtered.length === 0) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        renderPagination(0);
+        return;
+      }
       empty.classList.add('hidden');
 
-      grid.innerHTML = filtered.map(photo => {
+      const totalPages = Math.ceil(filtered.length / state.pageSize);
+      if (state.currentPage > totalPages) state.currentPage = totalPages;
+      const startIdx = (state.currentPage - 1) * state.pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + state.pageSize);
+      renderPagination(filtered.length);
+
+      grid.innerHTML = pageItems.map(photo => {
         const selected = state.selectedIds.includes(photo.id);
         return `
           <article class="photo-card group relative rounded-2xl overflow-hidden ${selected ? 'selected' : ''} flex flex-col shadow-lg">
@@ -1011,18 +1084,14 @@ service cloud.firestore {
     // WhatsApp Review
     function buildWhatsAppMessage() {
       const selectedPhotos = state.selectedIds.map(id => state.photos.find(p => p.id === id)).filter(Boolean);
-      const name = document.getElementById('customerNameInput').value.trim();
-      const consoleInfo = document.getElementById('customerConsoleInput').value.trim();
-      const notes = document.getElementById('customerNotesInput').value.trim();
       const lines = [
         `مرحباً، هذه قائمة الألعاب المختارة من "${state.settings.title}":`,
         `عدد الألعاب: ${selectedPhotos.length}`,
-        '',
-        ...selectedPhotos.map((p, i) => `${i + 1}. ${p.title}`),
       ];
-      if (name) lines.push('', `الاسم: ${name}`);
-      if (consoleInfo) lines.push(`الجهاز / السوفتوير: ${consoleInfo}`);
-      if (notes) lines.push(`ملاحظات: ${notes}`);
+      if (state.filterPlatform !== 'all') {
+        lines.push(`الجهاز: ${state.filterPlatform}`);
+      }
+      lines.push('', ...selectedPhotos.map((p, i) => `${i + 1}. ${p.title}`));
       return lines.join('\n');
     }
 
@@ -1146,6 +1215,7 @@ service cloud.firestore {
       document.getElementById('cancelEditGameBtn').classList.add('hidden');
       document.getElementById('adminGameCode').value = getNextGameCode();
       document.getElementById('adminGameTitle').value = '';
+      document.getElementById('adminGamePlatform').value = 'ALL';
       document.getElementById('adminGameCategory').value = '';
       document.getElementById('adminGameTag').value = '';
       document.getElementById('adminImagePreview').src = '';
@@ -1162,6 +1232,7 @@ service cloud.firestore {
       document.getElementById('cancelEditGameBtn').classList.remove('hidden');
       document.getElementById('adminGameCode').value = g.code;
       document.getElementById('adminGameTitle').value = g.title;
+      document.getElementById('adminGamePlatform').value = g.platform || 'ALL';
       document.getElementById('adminGameCategory').value = g.category;
       document.getElementById('adminGameTag').value = g.tag || '';
       const prev = document.getElementById('adminImagePreview');
@@ -1171,6 +1242,7 @@ service cloud.firestore {
 
     function renderAdminList() {
       document.getElementById('adminGamesCount').textContent = state.photos.length;
+      if (typeof renderAdminCategories === 'function') renderAdminCategories();
       const list = document.getElementById('adminGamesList');
       document.getElementById('seedDemoBtn').classList.toggle('hidden', !state.fbConnected || state.photos.length > 0);
       if (state.photos.length === 0) {
@@ -1216,14 +1288,97 @@ service cloud.firestore {
       if (window.lucide) lucide.createIcons();
     }
 
+    function renderAdminCategories() {
+      const counts = {};
+      state.photos.forEach(p => {
+        const c = (p.category || 'ألعاب بلايستيشن').trim() || 'ألعاب بلايستيشن';
+        counts[c] = (counts[c] || 0) + 1;
+      });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const countEl = document.getElementById('adminCatsCount');
+      if (countEl) countEl.textContent = entries.length;
+
+      const listEl = document.getElementById('adminCategoriesList');
+      if (!listEl) return;
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center rounded-xl bg-[#14191C] border border-dashed border-white/15 text-xs text-[#9FB3B6]">لا توجد تصنيفات حالياً.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(([cat, count], idx) => `
+        <div class="p-3 rounded-xl bg-[#14191C] border border-white/10 flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="min-w-0 sm:w-44 shrink-0">
+            <p class="text-xs font-extrabold text-white truncate">${escapeHtml(cat)}</p>
+            <p class="text-[11px] text-[#9FB3B6]"><span class="font-tech text-[#F7C600] font-bold">${count}</span> لعبة</p>
+          </div>
+          <input type="text" data-cat-input="${idx}" value="${escapeHtml(cat)}" placeholder="الاسم الجديد للتصنيف..." class="flex-1 px-3 py-2 rounded-xl border border-white/15 bg-[#1E2428] text-white text-xs focus:outline-none focus:border-[#F7C600]" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-cat-rename="${escapeHtml(cat)}" data-input-idx="${idx}" class="px-3 py-2 rounded-xl bg-[#F7C600] hover:bg-[#FFD324] text-[#1E2428] text-xs font-extrabold transition">تغيير الكل</button>
+            <button type="button" data-cat-clear="${escapeHtml(cat)}" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold transition" title="نقل ألعاب هذا التصنيف إلى تصنيف عام">مسح</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-cat-rename]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const oldCat = btn.dataset.catRename;
+          const inp = listEl.querySelector(`[data-cat-input="${btn.dataset.inputIdx}"]`);
+          const newCat = (inp ? inp.value : '').trim();
+          if (!newCat || newCat === oldCat) {
+            showToast('اكتب اسماً جديداً مختلفاً أولاً', 'alert-circle');
+            return;
+          }
+          await bulkChangeCategory(oldCat, newCat, btn);
+        });
+      });
+
+      listEl.querySelectorAll('[data-cat-clear]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const oldCat = btn.dataset.catClear;
+          const fallback = oldCat === 'ألعاب بلايستيشن' ? 'عام' : 'ألعاب بلايستيشن';
+          await bulkChangeCategory(oldCat, fallback, btn);
+        });
+      });
+    }
+
+    async function bulkChangeCategory(oldCat, newCat, triggerBtn) {
+      const targets = state.photos.filter(p => ((p.category || 'ألعاب بلايستيشن').trim() || 'ألعاب بلايستيشن') === oldCat);
+      if (!targets.length) return;
+      if (triggerBtn) triggerBtn.disabled = true;
+      showToast(`جاري تحديث ${targets.length} لعبة...`);
+
+      try {
+        if (state.fbConnected && fb) {
+          for (let i = 0; i < targets.length; i += 25) {
+            const chunk = targets.slice(i, i + 25);
+            await Promise.all(chunk.map(g =>
+              fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'games', g.id), { category: newCat })
+            ));
+          }
+        } else {
+          targets.forEach(g => { g.category = newCat; });
+          render();
+          renderAdminList();
+          renderAdminCategories();
+        }
+        showToast(`تم تحديث ${targets.length} لعبة إلى "${newCat}" بنجاح!`);
+      } catch (err) {
+        console.error('Bulk category update error:', err);
+        showToast('تعذّر تحديث بعض الألعاب في Firebase', 'alert-circle');
+      } finally {
+        if (triggerBtn) triggerBtn.disabled = false;
+      }
+    }
+
     function switchAdminTab(tab) {
-      const tabs = { games: ['adminTabGames', 'tabGamesBtn'], firebase: ['adminTabFirebase', 'tabFirebaseBtn'], settings: ['adminTabSettings', 'tabSettingsBtn'] };
+      const tabs = { games: ['adminTabGames', 'tabGamesBtn'], categories: ['adminTabCategories', 'tabCategoriesBtn'], firebase: ['adminTabFirebase', 'tabFirebaseBtn'], settings: ['adminTabSettings', 'tabSettingsBtn'] };
       Object.entries(tabs).forEach(([k, [panelId, btnId]]) => {
         document.getElementById(panelId).classList.toggle('hidden', k !== tab);
         document.getElementById(btnId).className = k === tab
           ? 'shrink-0 px-4 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-[#F7C600] text-[#F7C600] transition inline-flex items-center gap-1.5'
           : 'shrink-0 px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-[#9FB3B6] hover:text-white transition inline-flex items-center gap-1.5';
       });
+      if (tab === 'categories') renderAdminCategories();
       if (tab === 'settings') generateQr(document.getElementById('qrUrlInput').value.trim());
     }
 
@@ -1265,7 +1420,7 @@ service cloud.firestore {
         const el = clone.querySelector(`#${id}`);
         if (el) el.classList.add('hidden');
       });
-      ['galleryGrid', 'categoryPills', 'adminGamesList', 'qrcode'].forEach(id => {
+      ['galleryGrid', 'categoryPills', 'adminGamesList', 'adminCategoriesList', 'qrcode'].forEach(id => {
         const el = clone.querySelector(`#${id}`);
         if (el) el.innerHTML = '';
       });
@@ -1298,10 +1453,17 @@ service cloud.firestore {
 
     function initEvents() {
       document.getElementById('searchInput').addEventListener('input', (e) => {
-        state.search = e.target.value; renderGallery(); if (window.lucide) lucide.createIcons();
+        state.search = e.target.value; state.currentPage = 1; renderGallery(); if (window.lucide) lucide.createIcons();
+      });
+      document.querySelectorAll('.platform-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterPlatform = btn.dataset.platform;
+          state.currentPage = 1;
+          render();
+        });
       });
       document.querySelectorAll('.status-pill').forEach(btn => {
-        btn.addEventListener('click', () => { state.filterStatus = btn.dataset.status; render(); });
+        btn.addEventListener('click', () => { state.filterStatus = btn.dataset.status; state.currentPage = 1; render(); });
       });
       document.getElementById('selectAllBtn').addEventListener('click', () => {
         const visible = getFilteredPhotos();
@@ -1321,7 +1483,7 @@ service cloud.firestore {
         state.selectedIds = []; saveSelection(); render(); showToast('تم مسح جميع الاختيارات');
       });
       document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-        state.filterStatus = 'all'; state.filterCategory = 'all'; state.search = '';
+        state.filterStatus = 'all'; state.filterCategory = 'all'; state.filterPlatform = 'all'; state.currentPage = 1; state.search = '';
         document.getElementById('searchInput').value = ''; render();
       });
 
@@ -1345,7 +1507,6 @@ service cloud.firestore {
       document.getElementById('closeReviewBtn').addEventListener('click', closeReviewModal);
       document.getElementById('cancelReviewBtn').addEventListener('click', closeReviewModal);
       document.getElementById('reviewModal').addEventListener('click', (e) => { if (e.target.id === 'reviewModal') closeReviewModal(); });
-      ['customerNameInput', 'customerConsoleInput', 'customerNotesInput'].forEach(id => document.getElementById(id).addEventListener('input', updateReviewModal));
       document.getElementById('copyMessageBtn').addEventListener('click', () => copyText(buildWhatsAppMessage()));
       document.getElementById('headerSocialLink').addEventListener('click', (e) => {
         if (e.currentTarget.dataset.configured !== '1') {
@@ -1365,6 +1526,7 @@ service cloud.firestore {
       document.getElementById('closeAdminBtn').addEventListener('click', closeAdminModal);
       document.getElementById('adminModal').addEventListener('click', (e) => { if (e.target.id === 'adminModal') closeAdminModal(); });
       document.getElementById('tabGamesBtn').addEventListener('click', () => switchAdminTab('games'));
+      document.getElementById('tabCategoriesBtn').addEventListener('click', () => switchAdminTab('categories'));
       document.getElementById('tabFirebaseBtn').addEventListener('click', () => switchAdminTab('firebase'));
       document.getElementById('tabSettingsBtn').addEventListener('click', () => switchAdminTab('settings'));
 
@@ -1400,6 +1562,7 @@ service cloud.firestore {
         e.target.value = '';
         if (!files.length) return;
 
+        const platform = document.getElementById('adminGamePlatform').value || 'ALL';
         const category = document.getElementById('adminGameCategory').value.trim() || 'ألعاب بلايستيشن';
         const tag = document.getElementById('adminGameTag').value.trim();
         const progWrap = document.getElementById('bulkUploadProgress');
@@ -1434,7 +1597,7 @@ service cloud.firestore {
 
             if (state.fbConnected && fb) {
               await fb.fsMod.addDoc(fb.fsMod.collection(fb.db, 'games'), {
-                code, title, category, tag, src: dataUrl, createdAt: Date.now() + i
+                code, title, category, tag, platform, src: dataUrl, createdAt: Date.now() + i
               });
             } else {
               state.photos.unshift({ id: `g_${Date.now()}_${i}`, code, title, category, tag, src: dataUrl });
@@ -1469,10 +1632,10 @@ service cloud.firestore {
         try {
           if (state.fbConnected && fb) {
             if (state.editingGameId) {
-              await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'games', state.editingGameId), { code, title, category, tag, src: state.draftImageSrc });
+              await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'games', state.editingGameId), { code, title, category, tag, platform, src: state.draftImageSrc });
               showToast('تم تحديث اللعبة مباشرة على Firebase');
             } else {
-              await fb.fsMod.addDoc(fb.fsMod.collection(fb.db, 'games'), { code, title, category, tag, src: state.draftImageSrc, createdAt: Date.now() });
+              await fb.fsMod.addDoc(fb.fsMod.collection(fb.db, 'games'), { code, title, category, tag, platform, src: state.draftImageSrc, createdAt: Date.now() });
               showToast('تم نشر اللعبة وظهرت للزبائن فوراً!');
             }
           } else {
