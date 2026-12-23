@@ -1622,6 +1622,7 @@ service cloud.firestore {
       document.getElementById('saveGameBtn').addEventListener('click', async () => {
         const code = document.getElementById('adminGameCode').value.trim() || getNextGameCode();
         const title = document.getElementById('adminGameTitle').value.trim();
+        const platform = document.getElementById('adminGamePlatform').value || 'ALL';
         const category = document.getElementById('adminGameCategory').value.trim() || 'ألعاب بلايستيشن';
         const tag = document.getElementById('adminGameTag').value.trim();
         if (!title) { showToast('اكتب اسم اللعبة أولاً', 'alert-circle'); return; }
@@ -1641,9 +1642,9 @@ service cloud.firestore {
           } else {
             if (state.editingGameId) {
               const target = state.photos.find(p => p.id === state.editingGameId);
-              if (target) Object.assign(target, { code, title, category, tag, src: state.draftImageSrc });
+              if (target) Object.assign(target, { code, title, category, tag, platform, src: state.draftImageSrc });
             } else {
-              state.photos.unshift({ id: `g_${Date.now()}`, code, title, category, tag, src: state.draftImageSrc });
+              state.photos.unshift({ id: `g_${Date.now()}`, code, title, category, tag, platform, src: state.draftImageSrc });
             }
             render(); renderAdminList();
             showToast('تمت الإضافة (اربط Firebase للنشر المباشر)');
